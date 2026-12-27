@@ -1,0 +1,24 @@
+#entry{width:min(88vw,382px);max-height:92dvh;overflow:auto;border-radius:24px}
+#entry::backdrop{background:rgba(5,26,22,.64);backdrop-filter:blur(6px)}
+.vista{height:min(31dvh,221px);min-height:112px;position:relative;background:url("assets/estate.webp") center 26%/cover}
+.titleFade{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding:20px 12px;color:#fff6d0;text-shadow:0 2px 5px #0a281c;background:linear-gradient(transparent 24%,#122d2355 46%,#0d382ffc)}
+.titleFade small{font:700 11px Georgia;color:#ffe6ad;letter-spacing:.12em}
+.titleFade h2{font:900 30px/1.34 var(--serif);margin-top:6px;letter-spacing:-.05em}
+.arrivalText{padding:22px 24px 15px;text-align:center;border-top:2px solid #d8a242}
+.arrivalText b{font-size:18px;font-weight:900;color:#173f31}
+#welcome:focus{outline:none}
+.arrivalText p{font-size:14px;line-height:1.62;color:#634c35;margin:8px auto 17px;max-width:292px}
+.arrivalText .fine{font-size:12px;color:#776248;margin:7px auto 0}
+#signin{width:100%;min-height:48px;gap:11px;background:white;color:#242c33;box-shadow:0 2px 4px #76401214;border:1px solid #837c72;border-radius:24px;letter-spacing:0;font-size:14px}
+#signin[hidden],#guest[hidden],.cloudChip[hidden]{display:none}
+#guest{width:100%;min-height:44px;font-size:14px;color:#195c4b}
+.cloudChip{position:absolute;top:calc(14.2cqw + var(--safeT));left:50%;translate:-50% 0;color:#fff6d8;padding:.45em .93em;gap:.4em;border:1px solid #f5ce88;background:#123d33e8;box-shadow:0 2px 4px #122a1745;border-radius:18px;font-size:clamp(11px,2.95cqw,15px)}
+.cloudChip:before{content:"";width:.61em;height:.61em;background:#ffcd66;border-radius:50%}
+.cloudChip.ok:before{background:#a6f090}.cloudChip.wait:before{background:#ffda72}
+.cloudChip.err:before{background:#ff8567}
+.view .cloudChip{display:none}
+#cloudMessage{white-space:pre-line;overflow-wrap:anywhere}
+.dialogbody p#cloudSync{background:#e2ebda;color:#1e5644;border-radius:10px;padding:10px;margin:12px 0 4px;text-align:center}
+@media(max-height:565px){.arrivalText{padding:10px 16px}.arrivalText p{margin:4px auto}.titleFade{padding:6px}}
+@media(min-width:900px) and (min-height:580px){.cloudChip{left:auto;right:16%;translate:none;top:4.6cqw}}
+

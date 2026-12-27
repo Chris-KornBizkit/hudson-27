@@ -1,0 +1,10 @@
+.env*
+*.log
+*.json
+.firebase/
+node_modules/
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+*.p12

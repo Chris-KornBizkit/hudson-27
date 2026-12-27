@@ -1,0 +1,22 @@
+{
+  "name": "허드슨 27번지",
+  "short_name": "허드슨 27",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#103d34",
+  "theme_color": "#113b34",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "touch.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
