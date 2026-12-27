@@ -366,7 +366,7 @@ function act(action){
  case 'replay':showScene(n,'archive');break;
  case 'chapterTalk':showScene(n,n>=30&&n%10===0?'event':n===20?'party':n===10?'library':'board');break;
  case 'event':roomParty(n);break;
- case 'wholeEstate':goHome();showEstate(true);break;
+ case 'wholeEstate':goHome();showEstate(true);if(chapter()===100){look=true;setPage('map');renderMap()}break;
  case 'nextRoom':visitArea(n/10);break;
  case 'kits':kitMenu();break;
  case 'kit':stationPage=n;goWork();break;

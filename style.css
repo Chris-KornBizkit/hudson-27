@@ -496,6 +496,8 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .sheet.bathskit{background-image:url("assets/bathskit.webp")}
 .sheet.recital{background-image:url("assets/recital.webp")}
 .sheet.recitalkit{background-image:url("assets/recitalkit.webp")}
+.sheet.crown{background-image:url("assets/crown.webp")}
+.sheet.crownkit{background-image:url("assets/crownkit.webp")}
 
 #wings{position:absolute;inset:0;pointer-events:none}
 #wings .spot{width:var(--libraryHit,56px);z-index:3800}
@@ -530,3 +532,10 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .laneRope{position:absolute;top:-65%;height:230%;left:45%;width:9%;border-radius:4px;background:repeating-linear-gradient(#ffebcf 0 4px,#d64a28 4px 9px);box-shadow:1px 1px 1px #063842}
 [data-side="1"] .laneRope{left:70%;background:repeating-linear-gradient(#ffebcf 0 4px,#163964 4px 9px)}
 @keyframes currentLines{to{stroke-dashoffset:84}}
+
+.hallLights{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.hallLights .festoon{filter:drop-shadow(0 0 4px #ffcd63)}
+.roomGroup:not(.paused) .festoon{animation:wingShine 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.roomGroup:not(.paused) g:nth-child(4n) .festoon{animation-delay:-1.7s}
+
+#wings [data-object="99"]::after{content:"27";position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:bold 13px Georgia;line-height:1;letter-spacing:-.04em;color:#ffe8a4;text-shadow:1px 1px 1px #1d1a13;background:#1d3b50;border:1px solid #e4b869;border-radius:50%;padding:3px;pointer-events:none}

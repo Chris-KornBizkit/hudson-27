@@ -12,7 +12,7 @@ const areas=[
   ['Riverside Garden','Garden',629,124,'분수를 따라 강변 전망 데크와 장미 퍼걸러가 이어집니다.'],
   ['Pool & Bathhouse','Pool',1093,485,'타일 수영장 옆으로 사우나와 휴식 공간이 이어집니다.'],
   ['Arts & West Tower','West Tower',219,411,'닫힌 무대의 막 너머에서 연주회가 열릴 예정이에요.'],
- ['Grand Hall & Roof','Grand Hall',617,492,'대계단에서 샹들리에가 빛나는 연회장과 옥상 정원으로 올라갑니다.']
+  ['Grand Hall & Roof','Grand Hall',621,424,'대계단에서 샹들리에가 빛나는 연회장과 옥상 정원으로 올라갑니다.']
 ];
 const master=$('world'),pins=$('districts'),tour=$('tour'),manor=$('manor');
 const lockIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4" y="11" width="16" height="11" rx="3" fill="currentColor" stroke="none"/><path stroke="#343433" d="M12 15v4"/></svg>';
