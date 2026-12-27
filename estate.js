@@ -7,7 +7,7 @@ const areas=[
  ['Library & Salon','Library',248,910,'독서 소파와 사다리를 들이고 이웃들과 레코드 감상회를 여는 곳이에요.'],
   ['Kitchen & Dining','Kitchen',1000,910,'체크무늬 바닥을 따라 조리대에서 식탁까지 이어집니다.'],
   ['Private Rooms','Bedrooms',302,670,'푸른 벽 너머로 침실과 아침 햇살이 드는 복도가 이어집니다.'],
- ['Attic Workshop','Workshop',953,698,'목조 들보 아래에 재봉기와 목공 선반을 놓을 자리예요.'],
+  ['Attic Workshop','Workshop',949,678,'목조 들보 아래에 재봉기와 목공 선반을 놓을 자리예요.'],
  ['Glasshouse','Glasshouse',970,407,'유리 천장 아래에서 씨앗을 틔우고 화단을 키웁니다.'],
  ['Riverside Garden','Garden',629,124,'분수를 따라 강변 전망 데크와 장미 퍼걸러가 이어집니다.'],
  ['Pool & Bathhouse','Pool',1160,528,'타일 수영장 옆으로 사우나와 휴식 공간이 이어집니다.'],
