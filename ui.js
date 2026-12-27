@@ -40,6 +40,40 @@ const line=(act,image,name,desc,right='',cls='')=>btn(act,image+'<span><b>'+name
 const actions=(...buttons)=>'<div class="actions">'+buttons.join('')+'</div>';
 const talk=(i,text)=>'<div class="talk">'+face(i)+'<div><b>'+cast[i]+'</b><p>'+text+'</p></div></div>';
 const stats=()=>btn('energy',bolt()+'<strong>'+s.energy+'</strong>'+svg('plus')+'<small class="refill"></small>','pill energy','Refill Energy')+btn('shop',coin()+'<strong>'+s.coins+'</strong>'+svg('plus'),'pill','Coins & Decor');
+const puzzleNames=['현관 열쇠 맞추기','레코드판 복원','브런치 차리기','침구 패턴 맞추기','톱니바퀴 연결','온실 관수 배관','분수 물길 맞추기','수영장 모자이크','피아노 멜로디','대저택 야간 점등'];
+const puzzleTotal=()=>puzzleNames.filter((_,k)=>clearedPuzzle(k)).length;
+function puzzleHub(){
+ popup('Mini Games','<p>10장마다 한 곳씩 열려요. 세 라운드를 마치면 첫 성공에 한해 에너지 '+PUZZLE_BONUS.energy+'개와 코인 '+PUZZLE_BONUS.coins+'개를 받아요. 다시 시작하거나 나와도 비용이 없어요.</p>'+
+  puzzleNames.map((name,k)=>line('mini:'+k,unlockedPuzzle(k)?jobIcon(k*10+9):svg('help'),'Ch. '+(k+1)*10+' · '+name,areas[k][0],clearedPuzzle(k)?'Replay':unlockedPuzzle(k)?'Play':'Locked',unlockedPuzzle(k)?'':'off')).join('')+
+  actions(btn('album','Journal','soft'),btn('close','Close','mainBtn')))
+}
+let miniLoad=null;
+function playPuzzle(k,fromJournal){
+ if(!unlockedPuzzle(k)){toast((k+1)*10+'장을 완료하면 열려요.');return}
+ if(typeof miniGames!=='undefined'){miniGames.start(k,fromJournal);return}
+ // On the web, fetch the puzzle board only once the player asks to play.
+ if(!miniLoad)miniLoad=new Promise((resolve,reject)=>{
+  const js=document.createElement('script'),css=document.createElement('link');
+  css.rel='stylesheet';css.href='puzzles.css?v='+RELEASE;
+  js.src='puzzles.js?v='+RELEASE;
+  css.onload=()=>document.head.append(js);
+  js.onload=resolve;
+  js.onerror=css.onerror=()=>{js.remove();css.remove();reject()};
+  document.head.append(css)
+ });
+ const owner=s,origin=inner.firstElementChild;
+ miniLoad.then(()=>{
+  if(s===owner&&dialog.open&&inner.firstElementChild===origin)miniGames.start(k,fromJournal)
+ }).catch(()=>{miniLoad=null;toast('미니게임을 열지 못했어요. 연결을 확인하고 다시 눌러 주세요.')})
+}
+function puzzleOffer(i){
+ const k=roomOf(i);
+ return '<section class="miniInvite"><small>MINI GAME &nbsp; · &nbsp; CH. '+(i+1)+'</small><h3>'+puzzleNames[k]+'</h3>'+
+ '<p>첫 성공 보상 &nbsp; '+bolt()+' +'+PUZZLE_BONUS.energy+' &nbsp; '+coin()+' +'+PUZZLE_BONUS.coins+'</p>'+
+ actions(btn('chapterTalk:'+(i+1),'Skip','soft'),btn('miniOffer:'+k,'Play','mainBtn'))+
+ '<small>지금 건너뛰어도 Journal에서 할 수 있어요.</small></section>'
+}
+
 function showCompletion(i){
  const j=jobs[i];popup(i===9?'Foyer & Hall Complete':i%10===9?areas[roomOf(i)][0]+' Complete':'Chapter '+(i+1)+' Complete',
  '<div class="center"><div class="bigItem">'+jobIcon(i)+'</div><h3>'+j[1]+'</h3></div>'+talk(j[4],j[6])+
@@ -47,7 +81,7 @@ function showCompletion(i){
  ([1,3,5,7].includes(i)?'<p class="center">다음 구역의 이삿짐이 도착했어요. 빈칸에 놓인 상자 옆에서 합쳐 보세요.</p>':'')+
  (i===9?'<h3 class="center">Staff Quarters · 10 / 100</h3><p class="center">왼쪽 서재와 응접실이 열렸어요. 새 생산기로 책과 가죽을 만들어 보세요.</p>':'')+
  (i===19?'<p class="center">20 / 100 · 레코드 파티가 열렸습니다.</p>':'')+
- actions(btn('admire','View '+areas[roomOf(i)][1],'soft'),btn('chapterTalk:'+(i+1),i===19?'Record Party':i>=20&&i%10===9?events[roomOf(i)-2][0]:'Start Ch. '+(i+2),'mainBtn')))
+ (i%10===9?puzzleOffer(i):actions(btn('admire','View '+areas[roomOf(i)][1],'soft'),btn('chapterTalk:'+(i+1),'Start Ch. '+(i+2),'mainBtn'))))
 }
 function mapState(){return [s.step,s.pending,editing,overview,look,s.motion,desktop(),ready(),s.decor.join(),s.loc.join(),s.turns?.join()].join('|')}
 function renderMap(){
@@ -223,6 +257,7 @@ function chain(t){
 }
 function album(){
  popup('Estate Journal','<h3>Staff Quarters · '+chapter()+'/'+jobs.length+'</h3><p>Merges '+s.merges+' &nbsp; | &nbsp; Items '+s.seen.length+'/'+names.flat().length+'</p><div class="progress" style="margin:8px 0 12px"><i style="width:'+chapter()*100/jobs.length+'%"></i></div>'+
+ line('miniHub',journalIcon(),'Mini Games · '+puzzleTotal()+' / 10','구역별 퍼즐과 첫 성공 보상',svg('right'))+
  (hasLibrary()?line('chapterTalk:10',jobIcon(10),'Library & Salon','서재 입주 이야기','Ch. 11'):'')+
  (chapter()>=20?line('party',jobIcon(16),'Record Party','서재의 숨은 통로 열기','Replay'):'')+
  events.map(([name,title],r)=>chapter()>=(r+3)*10?line('replay:'+(r+3)*10,jobIcon((r+3)*10-1),name,title,'Replay'):'').join('')+
@@ -362,6 +397,8 @@ function act(action){
   const top=inner.querySelector('.dialogbody')?.scrollTop||0;
   ambience.toggle(id);settings();inner.querySelector('.dialogbody').scrollTop=top;break
  }
+ case 'miniHub':puzzleHub();break;
+ case 'miniOffer':case 'mini':playPuzzle(n,id==='mini');break;
  case 'stories':sceneList();break;
  case 'replay':showScene(n,'archive');break;
  case 'chapterTalk':showScene(n,n>=30&&n%10===0?'event':n===20?'party':n===10?'library':'board');break;
@@ -447,9 +484,9 @@ function act(action){
  }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;act(b.dataset.action)});
-function dismiss(){if(inner.querySelector('.story'))sceneAction('sceneExit');else closeDialog()}
+function dismiss(){if(inner.querySelector('.mzGame'))miniGames.leave();else if(inner.querySelector('.story'))sceneAction('sceneExit');else closeDialog()}
 dialog.addEventListener('click',e=>{if(e.target===dialog)dismiss()});
-dialog.addEventListener('cancel',e=>{if(inner.querySelector('.story')){e.preventDefault();dismiss()}});
+dialog.addEventListener('cancel',e=>{if(inner.querySelector('.story,.mzGame')){e.preventDefault();dismiss()}});
 new MutationObserver(weather).observe(dialog,{attributes:true,attributeFilter:['open']});
 document.addEventListener('keydown',e=>{
  if(dialog.open)return;

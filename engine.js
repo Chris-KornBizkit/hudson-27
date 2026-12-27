@@ -1,6 +1,6 @@
 "use strict";
 // Hudson 27. Independent material families. The units digit is the tier.
-const RELEASE="1.8.0";
+const RELEASE="1.9.0";
 const WIDTH=7, SIZE=56, CAP=50, REFILL=20000, REST=8000, BURST=12;
 const PROP_BONUS={coins:4,energy:2}, FINISH_BONUS={coins:12,energy:4};
 const names=[
@@ -188,10 +188,22 @@ function fresh(){
  ],bag:[],cool:[0,0,0,0,0],used:[0,0,0,0,0],
  seen:[1,11,21,31,41],loc:[],decor:[0,0,0,0],muted:false,motion:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,extra:0,stamp:0};
 }
+// A missing mask denotes a pre-1.9 save. Keep the existing save version and slots.
+const PUZZLE_BONUS={energy:8,coins:8};
+const unlockedPuzzle=k=>Number.isInteger(k)&&k>=0&&k<10&&s.step>=(k+1)*20;
+const clearedPuzzle=k=>!!((s.puzzles||0)&(1<<k));
+function finishPuzzle(k){
+ if(!unlockedPuzzle(k)||clearedPuzzle(k))return false;
+ s.puzzles=(s.puzzles||0)|(1<<k);
+ s.energy+=PUZZLE_BONUS.energy;s.coins+=PUZZLE_BONUS.coins;
+ return true
+}
+
 function valid(s){
  const int=(n,max=1e14)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
  const arr=(a,n,fn)=>Array.isArray(a)&&a.length===n&&a.every(fn);
- return s&&s.version===1&&int(s.step,lastStep)&&typeof s.pending==="boolean"&&(!s.pending||s.step%2===1)&&
+ return s&&s.version===1&&int(s.step,lastStep)&&
+ (s.puzzles===undefined||int(s.puzzles,2**Math.floor(s.step/20)-1))&&typeof s.pending==="boolean"&&(!s.pending||s.step%2===1)&&
  int(s.energy)&&int(s.coins)&&int(s.merges)&&int(s.tick)&&int(s.stamp)&&int(s.extra)&&
  arr(s.board,SIZE,n=>Number.isInteger(n)&&(n===0||maker(n)||(n>=200&&n<=204)||part(Math.abs(n))))&&
  makers.slice(0,5).every((_,i)=>s.board.filter(n=>n===100+i).length===1)&&makers.map((_,i)=>i+1).filter(n=>n%4===1&&n>=5).some(len=>arr(s.cool,len,n=>int(n))&&arr(s.used,len,n=>int(n,BURST)))&&

@@ -539,3 +539,9 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .roomGroup:not(.paused) g:nth-child(4n) .festoon{animation-delay:-1.7s}
 
 #wings [data-object="99"]::after{content:"27";position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:bold 13px Georgia;line-height:1;letter-spacing:-.04em;color:#ffe8a4;text-shadow:1px 1px 1px #1d1a13;background:#1d3b50;border:1px solid #e4b869;border-radius:50%;padding:3px;pointer-events:none}
+.miniInvite{text-align:center;margin:12px 0 0;padding:12px 11px 9px;background:#f5e2b8;border:1px solid #d0a75c;border-radius:15px}
+.miniInvite small{font-weight:800;color:#805b30}
+.miniInvite h3{margin:3px 0}.miniInvite .actions{padding:10px 0 11px}
+.miniInvite .sprite{width:20px;vertical-align:middle}
+.miniInvite p{display:flex;align-items:center;justify-content:center;gap:3px}
+@media(max-height:700px){.dialogbody:has(.miniInvite){max-height:calc(100dvh - 109px);padding:12px}.dialogbody:has(.miniInvite) .bigItem{width:64px;height:64px}}

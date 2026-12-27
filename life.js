@@ -21,9 +21,11 @@ const ambience=(()=>{
    return audioCtx
   }catch{return null}
  }
+ let quiet=false;
+ function dim(on){quiet=on;volume()}
  function volume(){
   if(!level)return;
-  const v=enabled()&&!document.hidden&&!game.inert?(dialog.open ? .23 : .44):0;
+  const v=enabled()&&!document.hidden&&!game.inert?(quiet ? .035 : dialog.open ? .23 : .44):0;
   level.gain.setTargetAtTime(v,audioCtx.currentTime,.17)
  }
  const records=[
@@ -113,7 +115,7 @@ const ambience=(()=>{
    line('shuffle','<span class="deviceIcon">'+note+'</span>','Now Playing','<span class="nowPlaying">'+label()+'</span>','Next')+
    line('vibration','<span class="deviceIcon">'+phone+'</span>','Vibration',supported?'머지, 제작, 설치 시 짧게 진동':'이 브라우저는 진동을 지원하지 않아요.',supported?(haptics?'On':'Off'):'N/A')
  }
- return {audio,buzz,toggle,rows,supported,next,label}
+ return {dim,audio,buzz,toggle,rows,supported,next,label}
 })();
 function recordParty(){
  if(chapter()<20)return;

@@ -1,0 +1,65 @@
+/* Estate puzzles. Shared vectors keep the boards small and independent of image packs. */
+.mzGame{--metal:#ffe6a8;--teal:#164942;text-align:center;container-type:inline-size}
+.mzHead{display:flex;align-items:center;justify-content:center;gap:12px;font:800 11px/1.2 Arial,sans-serif;color:#875429;letter-spacing:1px}
+.mzHead span{display:flex;gap:4px}.mzHead i{width:18px;height:6px;border-radius:5px;background:#ddc49d}
+.mzHead .past{background:#237666}.mzHead .now{background:#de8b25}
+.mzGame .mzRuleText{text-align:center;line-height:1.5;margin:10px 0 12px;min-height:3em}
+.mzDefs,.mzDefs svg{position:absolute;width:0;height:0;overflow:hidden}
+.mzStage{position:relative;padding:4cqw;color:#ffedc5;border:3px solid #6f4522;border-radius:17px;
+ background:radial-gradient(ellipse at 45% 23%,#2e7162aa,transparent 75%),repeating-linear-gradient(130deg,#fff1 0,transparent 1px,transparent 4px),#113e39;
+ box-shadow:inset 0 0 0 2px #e4ac59,inset 0 5px 16px 3px #0014129c,0 3px 0 #d7ac69;isolation:isolate}
+.mzStage svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.mzRow{display:flex;align-items:center;justify-content:center;gap:1.5cqw}
+.mzRow>*{flex:1;min-width:0}
+.mzPad{outline-offset:1px;position:relative;min-height:41px;border-radius:9px;padding:2px;background:#0929288f;box-shadow:0 1px #fff4,inset 0 1px 3px #071f21;color:var(--metal);font-weight:900}
+.mzPad.aligned,.mzPad.matched,.mzMarks .aligned{background:#71a948;color:#fffbe8}
+.mzPad.matched{opacity:.43}.mzPad.chosen{outline:2px solid #8ef6f3;background:#286889;z-index:1}
+.mzPad.suggested{outline:3px solid #ffc436;outline-offset:-2px;z-index:2;box-shadow:0 0 10px #ffcb26}
+.mzPad.suggested:after{content:"";position:absolute;right:1px;top:1px;width:10px;height:10px;background:#ffdf56;border-radius:50%;border:1px solid #614109}
+.mzRule{color:var(--metal);font:700 13px/1.2 Georgia;letter-spacing:2px;margin:13px 0}
+.mzStatus{min-height:1.7em;font-size:13px;margin-top:12px;line-height:1.5;color:#216454}
+.mzGame .actions{padding-top:9px}.mzGame .actions button{font-size:14px;min-height:44px;padding:8px}
+.mzStage0{padding:8cqw 4cqw}.mzKeys .mzPad,.mzLocks .mzPad{padding:1cqw;min-height:17cqw}
+.mzStage1{background:radial-gradient(#613b28,transparent),repeating-linear-gradient(85deg,#5e311f 0,#78442e 4px,#673b27 8px)}
+.mzDisc{width:min(64cqw,210px);margin:0 auto 14px;filter:drop-shadow(0 3px 2px #130f13)}
+.mzStage1 button{background:#301e1b;font-size:16px;border:1px solid #daa96a}
+.mzStage2 .mzRule,.mzStage4 .mzRule{margin:4px 0 11px}
+.mzOrder{background:#fff0c9;border-radius:10px;padding:4px;margin-bottom:12px;box-shadow:0 3px 0 #a2764a}
+.mzOrder>span{max-width:15cqw}.mzOrder .served{opacity:.25}.mzOrder .active{outline:2px solid #d58b16;border-radius:50%;background:white}
+.mzPlates{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.mzPlates button{padding:2.8cqw;max-height:96px}.mzPlates svg{max-width:74px}
+.mzGrid{display:grid;grid-template-columns:repeat(var(--mzN),minmax(0,1fr));gap:2px}
+.mzGrid .mzPad,.mzGrid>i{min-height:0;aspect-ratio:1;border-radius:4px;padding:0;overflow:hidden}
+.mzSample{width:min(26cqw,90px);margin:0 auto 10px;outline:2px solid var(--metal);gap:1px}
+.mzSample>i{border-radius:0}.mzQuilt{width:min(68cqw,230px);margin:auto}
+.mzQuilt .mzPad.chosen:before{content:"";position:absolute;inset:5px;border:3px solid white}
+.mzGears{gap:0;background:#0a2728;border-radius:42px;margin-top:24px;box-shadow:0 1px #ac9c62}
+.mzStage4{padding:7cqw 1cqw}.mzGears button{box-shadow:none;background:none;padding:0;height:21cqw;max-height:76px}
+.mzGears button:disabled{opacity:1;background:#53321e66}
+.mzMarks{margin-block:9px 18px}.mzMarks b{line-height:2;background:#9c5130;border-radius:6px;position:relative}
+.mzMarks b:before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:12px;background:#ecce8c}
+.mzStage4 small{font-size:13px}
+.mzPipes{gap:1px;width:min(81cqw,300px);margin:auto}
+.mzFlow{text-align:left;padding-inline:6%;color:#9bfffa;font-size:12px}.mzFlow.end{text-align:right}
+.mzWater{padding:4cqw 0}.mzWater button{flex-direction:column;padding:4px 0 12px;gap:12px}.mzWater b{font-size:14px}.mzWater button svg{max-height:195px}
+.mzMosaic{grid-template-columns:13% repeat(var(--mzN),minmax(0,1fr));gap:2px}
+.mzMosaic b{display:grid;place-items:center;white-space:nowrap;font:800 clamp(10px,3.7cqw,14px) Arial;letter-spacing:0;color:#ffdda5}
+.mzMosaic b.ok{color:#99efba}.mzMosaic .mzPad{background:linear-gradient(140deg,#fffae7,#b0d1c7);box-shadow:inset 0 -3px #738f92}
+.mzMosaic .sea{background:linear-gradient(155deg,#228dbe,#13497a);box-shadow:inset 0 -3px #162f55}
+.mzStage8{background:linear-gradient(150deg,#6f3b30,#2c161b)}
+.mzScore{display:flex;gap:7px;justify-content:center;margin:4px 0 14px}
+.mzScore b{width:10cqw;height:10cqw;display:grid;place-items:center;border-radius:50%;background:#2c1512;color:#fbd989;font-size:18px}
+.mzIvory{gap:2px;padding:5px;background:#1e1716;border-top:5px solid #ab4138;margin-bottom:12px}
+.mzIvory .mzPad{flex-direction:column;justify-content:flex-end;height:min(43cqw,158px);background:linear-gradient(#dcbd96,white 70%,#f5ead1);color:#734325;box-shadow:inset 0 -7px #b99674;border-radius:0 0 6px 6px;padding-bottom:12px}
+.mzIvory button:not(:nth-child(3)):not(:last-child):before{content:"";position:absolute;right:-23%;top:0;width:46%;height:51%;border-radius:0 0 5px 5px;background:linear-gradient(95deg,#171316,#524a46,#080706);z-index:1;pointer-events:none}
+.mzIvory .mzPad.sounding,.mzIvory .mzPad:active{background:#f5ba44;color:#402814;box-shadow:inset 0 -4px #c38416}
+.mzStage8 .soft{color:var(--ink);min-width:50%;min-height:42px}
+.mzStage9{background:radial-gradient(#345675,#142a3e)}.mzRoof,.mzHouse{margin:auto;width:min(67cqw,234px)}
+.mzHouse{background:#703f31;border:2px solid #e3b969;padding:3%;gap:4%}
+.mzHouse .mzPad{background:#512f28}.mzHouse .lit svg{filter:drop-shadow(0 0 6px #ffd369)}
+.mzVictory{padding:22px 0 18px;margin:15px 0 4px;border-radius:15px;background:radial-gradient(#fffdf2,#f8dda0);border:1px solid #d6a768}
+.mzVictory>span:first-child{display:block;color:#bf7c14;font-size:20px}
+.mzVictory>.sprite{width:105px;filter:drop-shadow(0 4px 3px #813d2336)}
+.mzVictory p{margin-top:8px}
+@media(max-height:700px){.dialogbody:has(.mzGame){max-height:calc(100dvh - 110px);padding:12px}.mzGame .mzRuleText{font-size:13px;margin:6px 0}.mzStatus{margin-top:7px}.mzStage{max-width:318px;margin:auto}.mzDisc{width:min(58cqw,175px)}}
+@media(max-height:500px){.dialogbody:has(.mzGame){max-height:calc(100dvh - 91px)}}
