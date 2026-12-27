@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#113b34">
 <title>27 Hudson Row</title>
-<link rel="stylesheet" href="style.css?v=1.0.1">
-<link rel="stylesheet" href="account.css?v=1.0.1">
+<link rel="stylesheet" href="style.css?v=1.1.0">
+<link rel="stylesheet" href="account.css?v=1.1.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="touch.png">
-<link rel="manifest" href="app.webmanifest?v=1.0.1">
+<link rel="manifest" href="app.webmanifest?v=1.1.0">
 <meta name="apple-mobile-web-app-title" content="27 Hudson Row">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -91,7 +91,8 @@
    <defs><linearGradient id="unrestored" x1="0" y1="0" x2="0" y2="1">
     <stop stop-color="#10202a" stop-opacity=".30"/><stop offset=".47" stop-color="#0b1c29" stop-opacity=".59"/><stop offset="1" stop-color="#0a1b27" stop-opacity=".50"/>
    </linearGradient></defs>
-   <path id="shade" fill-rule="evenodd" fill="url(#unrestored)" d="M0 0H1254V901L1177 918 1108 968 977 1040 824 954 824 805 629 720 432 805 432 954 291 1038 241 1017 144 953 47 895 0 905Z"/>
+   <defs><mask id="revealed" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="white"/><g id="renovated" fill="black"></g></mask></defs>
+   <path mask="url(#revealed)" id="shade" fill-rule="evenodd" fill="url(#unrestored)" d="M0 0H1254V901L1177 918 1108 968 977 1040 824 954 824 805 629 720 432 805 432 954 291 1038 241 1017 144 953 47 895 0 905Z"/>
   </svg>
  </div>
  <div id="library" hidden>
@@ -123,6 +124,7 @@
   <div id="salonItems"></div>
   <div class="stringLights" aria-hidden="true"><i style="top:0px;animation-delay:-0s"></i><i style="top:5px;animation-delay:-0.31s"></i><i style="top:9px;animation-delay:-0.62s"></i><i style="top:13px;animation-delay:-0.9299999999999999s"></i><i style="top:16px;animation-delay:-1.24s"></i><i style="top:17px;animation-delay:-1.55s"></i><i style="top:18px;animation-delay:-1.8599999999999999s"></i><i style="top:17px;animation-delay:-2.17s"></i><i style="top:16px;animation-delay:-2.48s"></i><i style="top:13px;animation-delay:-2.79s"></i><i style="top:9px;animation-delay:-3.1s"></i><i style="top:5px;animation-delay:-3.41s"></i><i style="top:0px;animation-delay:-3.7199999999999998s"></i></div>
  </div>
+ <div id="wings"></div>
  <div id="foyer"><div id="objects"></div><div class="lamp a"></div><div class="lamp b"></div><div class="lamp c"></div><div id="buildSpot"></div></div>
  </div><div id="districts" aria-label="Estate areas"></div></div>
  <canvas id="weather" aria-hidden="true"></canvas>
@@ -135,7 +137,7 @@
  <div class="boardWrap">
  <div id="head"></div>
  <div id="orders"></div>
- <div id="stations" hidden aria-label="Library Workshop"></div>
+ <div id="stations" hidden aria-label="Tool Kits"></div>
  <div id="desk"><div id="grid" role="group" aria-label="Merge Board"></div></div>
  <div id="inspector"></div>
  <div id="belt"></div>
@@ -156,15 +158,16 @@
  <button id="guest">Play as Guest</button>
  <p class="fine">진행 기록은 달시계 우편국과 별도로 저장돼요.</p>
  </div></div></dialog>
-<script src="engine.js?v=1.0.1"></script>
-<script src="art.js?v=1.0.1"></script>
-<script src="estate.js?v=1.0.1"></script>
-<script src="salon.js?v=1.0.1"></script>
-<script src="garden.js?v=1.0.1"></script>
-<script src="life.js?v=1.0.1"></script>
-<script src="story.js?v=1.0.1"></script>
-<script src="arrival.js?v=1.0.1"></script>
-<script src="ui.js?v=1.0.1"></script>
-<script src="account.js?v=1.0.1"></script>
+<script src="engine.js?v=1.1.0"></script>
+<script src="art.js?v=1.1.0"></script>
+<script src="estate.js?v=1.1.0"></script>
+<script src="salon.js?v=1.1.0"></script>
+<script src="wings.js?v=1.1.0"></script>
+<script src="garden.js?v=1.1.0"></script>
+<script src="life.js?v=1.1.0"></script>
+<script src="story.js?v=1.1.0"></script>
+<script src="arrival.js?v=1.1.0"></script>
+<script src="ui.js?v=1.1.0"></script>
+<script src="account.js?v=1.1.0"></script>
 </body>
 </html>

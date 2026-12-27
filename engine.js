@@ -1,6 +1,6 @@
 "use strict";
-// Hudson 27. Nine independent material families. The units digit is the tier.
-const RELEASE="1.0.1";
+// Hudson 27. Independent material families. The units digit is the tier.
+const RELEASE="1.1.0";
 const WIDTH=7, SIZE=56, CAP=50, REFILL=20000, REST=8000, BURST=12;
 const PROP_BONUS={coins:4,energy:2}, FINISH_BONUS={coins:12,energy:4};
 const names=[
@@ -41,16 +41,39 @@ const jobs=[
  ["사다리 바퀴","미닫이 도서 사다리",[13,72],[5,44,84],2,"맨 위 칸의 음반은 손이 안 닿아요. 레일에 사다리와 앰프 선을 같이 걸어요.","끝까지 밀어 보니 책장 뒤에 손잡이가 하나 더 있어요. 문이 숨어 있었네요."],
  ["주제별 색인","이동식 서가 벽",[54,63,33],[55,5,85],0,"마지막 음반까지 분류하고 서가를 레일에 올려요. 오늘 저녁은 우리 집 첫 감상회예요.","서가가 열리자 주방으로 가는 통로가 나왔어요. 지금은 레코드 파티를 시작할 시간이네요!"]
 ];
+// IDs above 1000 keep extended materials separate from tools and rewards.
+const rearFrames=[[10,11,13,14,17,18]];
+const baseFor=k=>(k<9?0:1000)+10*k;
+names.push(
+ ["철 조각","쇳물","주철 원판","법랑 뚜껑","주물 냄비","무쇠 조리 세트"],
+ ["점토 한 줌","둥근 소지","초벌 접시","유약 접시","수프 그릇","정찬 식기 세트"],
+ ["구리 조각","구리 배관","냉각 핀","열교환기","냉각기","저온 저장 장치"],
+ ["오크 손잡이","도마판","조리 주걱","요리 칼","조리대 도구함","전문 주방 도구"]
+);
+family.push(...["주물","도자","냉장","조리"]);
+makers.push(...["주물 도구함","도자 도구함","냉장 도구함","조리 도구함"]);
+jobs.push(
+ ["버터 나이프","접이식 빵 도마",[1121,12],[1122,13],2,"주방까지 들어가기도 전에 빵이 동나요. 복도에서 바로 잘라 줄까요?","날개를 접으니 수레 두 대가 지나가네요. 버터도 여기에 둘게요."],
+ ["에그컵","매일 쓰는 찬장",[1102,32],[1103,4],0,"또 손님용 금테 접시에 달걀을 담았네요. 매일 쓰는 그릇은 손 닿는 곳에 둬요.","맨 아래 칸에 에그컵을 맞춰 놨어요. 다음 아침 당번은 테오예요."],
+ ["팬 덮개","무쇠 조리 화구",[1092,13],[1093,12],3,"팬케이크를 굽는 동안 수프가 식었어요. 불을 두 군데 쓰면 어때요?","수프에 뚜껑을 덮고 옆 불에 반죽을 올렸어요. 이제 동시에 나가요."],
+ ["소금 단지","채소 손질대",[1103,31],[1104,1123],2,"당근을 깎다 보니 빵에 흙이 묻었어요. 창가를 채소 전용으로 비워 주세요.","소금 단지는 오른쪽이에요. 내일 필요한 허브는 창가에 적어 뒀어요."],
+ ["버터 보관기","서랍식 냉장고",[1112,1102],[1115,3],1,"냉장고 문을 열면 통로가 막혀요. 좁은 아래 칸부터 당겨서 열게 만들죠.","버터를 찾아서 꺼내는 데 딱 삼 초예요. 잼도 같은 서랍에 넣어 둘게요."],
+ ["잔 받침","구리 차 주전자",[1103,22],[1103,1112],0,"서재에 차를 들고 가다 자꾸 흘려요. 주전자째 밀고 갈까요?","찻잔 자국이 안 남게 받침도 챙겼어요. 첫 배달은 창가 소파로 갑니다."],
+ ["냄비 받침","보온 배식창",[1093,41],[1093,1114],3,"야간조는 늘 식은 저녁을 먹네요. 배식창 아래에 따뜻한 자리를 만들어요.","마지막 접시까지 따뜻해요. 빈 그릇은 아래 칸으로 보내세요."],
+ ["칼날 덮개","양면 주방 섬",[63,1122],[1125,5],1,"두 사람이 요리하면 칼을 건네다가 팔꿈치가 부딪혀요. 등을 맞댈 조리대가 필요해요.","양쪽에서 도구가 나와요. 칼날은 꼭 덮개를 씌워 넣으세요."],
+ ["식기 링","확장형 가족 식탁",[13,22],[6,13],2,"네 명만 온다더니 의자를 벌써 여섯 개나 찾네요. 식탁 가운데를 늘려 볼까요?","상판을 더 끼웠어요. 냅킨 고리가 놓인 두 자리는 비워 두세요."],
+ ["접시 표찰","계단 밑 식기장",[1103,52],[1105,5],0,"마지막 손님이 계단에 접시를 두고 갔어요. 여기 그릇 자리를 만들어 줘요.","한 벌도 깨지지 않았어요. 식기장 뒤 계단이 보이네요. 다들 브런치 먹고 올라가요!"]
+);
 const lastStep=jobs.length*2;
 const hasLibrary=()=>s.step>=20;
-const sourceChapters=[1,1,1,1,1,11,11,14,17];
-function group(n){return Math.floor(Math.abs(n)/10)}
-function part(n){return Number.isInteger(n)&&n>0&&n<90&&!!names[group(n)]?.[n%10-1]}
+const sourceChapters=[1,1,1,1,1,11,11,14,17,23,22,25,21];
+function group(n){return Math.floor(Math.abs(n)/10)-(Math.abs(n)>1000?100:0)}
+function part(n){return Number.isInteger(n)&&n>0&&(n<90||n>=1091)&&!!names[group(n)]?.[n%10-1]}
 function maker(n){return n>=100&&n<=104}
 function getName(n){
  n=Math.abs(n);
  if(n>=100&&n<100+makers.length)return makers[n-100];
- if(n>=200)return special[n-200];
+ if(n>=200&&n<=204)return special[n-200];
  return part(n)?names[group(n)][n%10-1]:"Empty";
 }
 function fresh(){
@@ -73,10 +96,10 @@ function valid(s){
  return s&&s.version===1&&int(s.step,lastStep)&&typeof s.pending==="boolean"&&(!s.pending||s.step%2===1)&&
  int(s.energy)&&int(s.coins)&&int(s.merges)&&int(s.tick)&&int(s.stamp)&&int(s.extra)&&
  arr(s.board,SIZE,n=>Number.isInteger(n)&&(n===0||maker(n)||(n>=200&&n<=204)||part(Math.abs(n))))&&
- makers.slice(0,5).every((_,i)=>s.board.filter(n=>n===100+i).length===1)&&[5,9].some(len=>arr(s.cool,len,n=>int(n))&&arr(s.used,len,n=>int(n,BURST)))&&
+ makers.slice(0,5).every((_,i)=>s.board.filter(n=>n===100+i).length===1)&&makers.map((_,i)=>i+1).filter(n=>n%4===1&&n>=5).some(len=>arr(s.cool,len,n=>int(n))&&arr(s.used,len,n=>int(n,BURST)))&&
  int(s.capacity,12)&&s.capacity>=4&&Array.isArray(s.bag)&&s.bag.length<=s.capacity&&s.bag.every(part)&&
  Array.isArray(s.seen)&&s.seen.every(part)&&arr(s.loc,Math.floor(s.step/2),p=>arr(p,2,v=>int(v,1600)))&&
- (s.turns===undefined||[10,20].some(len=>arr(s.turns,len,(v,i)=>int(v,[0,2,4,5,10,11,12,13,16,17].includes(i)?3:1))))&&
+ (s.turns===undefined||jobs.map((_,i)=>i+1).filter(n=>!(n%10)).some(len=>arr(s.turns,len,(v,i)=>int(v,(i<20?[0,2,4,5,10,11,12,13,16,17].includes(i):rearFrames[Math.floor(i/10)-2].includes(i%10+10))?3:1))))&&
  arr(s.decor,4,n=>int(n,1))&&typeof s.muted==='boolean'&&typeof s.motion==='boolean';
 }
 let saveError="",s=fresh();
@@ -112,9 +135,9 @@ function spawn(i,station){
  if(j===undefined)return {fail:"빈칸이 없어요. 합치거나 가방에 넣어 보세요."};
  if(s.energy>=CAP)s.tick=Date.now();
  // Preserve a legacy board exactly. Extend the cooldown vectors only on first use.
- if(k>=5&&s.cool.length===5){s.cool.push(0,0,0,0);s.used.push(0,0,0,0)}
+ while(k>=s.cool.length){s.cool.push(0,0,0,0);s.used.push(0,0,0,0)}
  s.energy--;s.used[k]++;
- const t=10*k+(s.used[k]===6?2:1);
+ const t=baseFor(k)+(s.used[k]===6?2:1);
  if(s.used[k]>=BURST)s.cool[k]=Date.now()+REST;
  s.board[j]=t;gain(t);return {to:j,t}
 }
@@ -132,7 +155,7 @@ function merge(a,b){
  return {to:b,t:n+1,opened,web:target<0}
 }
 function collect(i){
- const n=s.board[i];if(n<=200)return;
+ const n=s.board[i];if(n<=200||n>204)return;
  const [e,c]=[[4,5],[10,0],[6,12],[0,9]][n-201];
  s.energy+=e;s.coins+=c;s.board[i]=0;
  return [e,c]
@@ -155,8 +178,8 @@ function install(x,y){
 // New moving crates only occupy empty spaces, leaving room even on a crowded board.
 function deliver(){
  if(s.step>20){
-  if(![24,28,32,36].includes(s.step))return;
-  const stock={24:[51,61,52],28:[71,62,72],32:[81,71,52],36:[82,53,61]}[s.step];
+  if(s.step%4||complete()||s.step%20===0)return;
+  const stock={24:[51,61,52],28:[71,62,72],32:[81,71,52],36:[82,53,61]}[s.step]||needs().concat(job()[3]).map(t=>baseFor(group(t))+Math.max(1,Math.min(3,t%10-1)));
   const empty=s.board.flatMap((t,i)=>t?[]:[i]);
   const amount=Math.min(7,empty.length-14);
   for(let i=0;i<amount;i++){
@@ -179,6 +202,10 @@ function deliver(){
 }
 function crateDrop(j){
  const pool=[1,11,21,31,41,204,1,11,31,41,42,21,41,2,22,11,1,31,41,204,11,21,1,31];
+ if(chapter()>=20&&!complete()){
+  const target=job()[3][j%2];
+  return j%4===0?202:baseFor(group(target))+Math.max(1,Math.min(3,target%10-1))
+ }
  if(hasLibrary())pool.push(51,52,61,62,chapter()>=13?71:53,chapter()>=16?81:63);
  return pool[(j*13+Math.floor(s.step/4)*7)%pool.length]
 }

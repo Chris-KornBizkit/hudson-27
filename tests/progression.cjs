@@ -8,8 +8,8 @@ const world=vm.createContext({window:{matchMedia:()=>({matches:false})},assert})
 const run=code=>vm.runInContext(code,world);
 run(fs.readFileSync(path.join(__dirname,"..","engine.js"),"utf8"));
 run(`
-assert.equal(jobs.length,20);
-assert.equal(names.flat().length,48);
+assert.equal(jobs.length,30);
+assert.equal(names.flat().length,72);
 for(const [i,j] of jobs.entries()){
  for(const phase of j.slice(2,4)){
   assert.equal(new Set(phase).size,phase.length);
@@ -38,7 +38,7 @@ const original=JSON.parse(old);
 assert.deepEqual(s.board.slice(1),original.board.slice(1));
 assert.deepEqual(s.bag,original.bag);
 assert.ok(!valid({...s,turns:Array(20).fill(8)}));
-for(let i=10;i<20;i++){
+for(let i=10;i<jobs.length;i++){
  for(let partIndex=0;partIndex<2;partIndex++){
   assert.equal(chapter(),i);
   // Supply the exact recipe to isolate the save boundary from board strategy.
@@ -53,6 +53,22 @@ for(let i=10;i<20;i++){
  assert.deepEqual(s.loc.slice(0,10),original.loc);
 }
 assert.ok(complete());
+for(let i=20;i<jobs.length;i++){
+ s.turns=Array(Math.ceil((i+1)/10)*10).fill(0);
+ s.turns[i]=rearFrames[Math.floor(i/10)-2].includes(i%10+10)?3:1;
+ assert.ok(valid(s));
+}
+for(let k=9;k<makers.length;k++){
+ s=fresh();s.step=(sourceChapters[k]-2)*2;
+ assert.equal(spawn(3,k),undefined);
+ s.step+=2;s.loc=Array.from({length:chapter()},()=>[240,900]);
+ const t=spawn(3,k).t;
+ assert.equal(t,baseFor(k)+1);
+ assert.ok(getName(t));assert.ok(valid(s));
+ const slot=s.board.indexOf(t);
+ assert.equal(collect(slot),undefined);assert.equal(s.board[slot],t)
+}
+s.step=lastStep;s.loc=jobs.map(()=>[200,800]);
 assert.equal(submit(),false);
 `);
 console.log("PASS: recipes, unlocks, v4 saves, full board, placements, finale");

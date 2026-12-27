@@ -482,3 +482,31 @@ dialog:has(.story){width:min(90vw,414px)}
 .partyArt{text-align:center}.partyArt>.sprite{width:9em;margin:1em}.partyArt h3{margin-bottom:.65em}
 body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.playing) .record i{animation-play-state:paused}
 .release{color:#fff0c4;letter-spacing:.04em;text-transform:none;font:600 10px/1.3 system-ui,sans-serif}.identity .release{margin-left:4px;font-size:1.12em}.crest .release{display:block;margin-top:5px}
+.sheet.pantry{background-image:url("assets/pantry.webp")}
+.sheet.pantrykit{background-image:url("assets/pantrykit.webp")}
+
+#wings{position:absolute;inset:0;pointer-events:none}
+#wings .spot{width:var(--libraryHit,56px);z-index:3800}
+#wings .obj:not(.focus){filter:drop-shadow(.6px 1.6px 1px #35180383)}
+#wings .roomGroup.paused .wingFx,.smallScale #wings .spot,#game.view #wings .spot{display:none}
+.wingFx{position:absolute;display:block;pointer-events:none;top:10%;left:49%;color:#fff3ac;font:700 12px Georgia;text-shadow:0 0 3px #61370b;animation:wingRise 2.8s ease-out infinite}
+.fxv,.fxr{width:13%;height:25%;top:5%;border:2px solid transparent;border-left-color:#fff9de;border-radius:50%;filter:blur(.8px)}
+.fxv:after{content:'';position:absolute;left:3px;top:2px;inset-block:2px 0;width:100%;border-radius:50%;border-right:2px solid #fffdea}
+.fxr,.fxw{width:44%;height:16%;left:28%;top:41%;border-radius:50%;border:1.5px solid #e4ffff;filter:none;animation:wingWave 2s ease-out infinite}
+.fxg,.fxl{animation:wingShine 3.2s ease-in-out infinite}
+.fxl{width:74%;height:85%;left:13%;top:0;border-radius:50%;background:radial-gradient(#fffbc69e,#ffba524d 42%,transparent 70%)}
+.fxs{color:#d7ec76;left:20%;animation:wingLeaf 4s ease-in-out infinite}
+.fxm{width:17%;height:17%;border-radius:50%;border:2px dotted #e2c486;top:38%;left:35%;animation:wingSpin 4s linear infinite}
+.fxn,.fxz{animation-duration:3.8s}
+.roomGroup .obj:nth-child(even) .wingFx{animation-delay:-1.6s}
+@keyframes wingRise{0%{transform:translateY(6px);opacity:0}30%{opacity:.95}to{opacity:0;transform:translate(7px,-17px) rotate(20deg)}}
+@keyframes wingLeaf{0%,100%{opacity:0;transform:rotate(15deg)}35%{opacity:1;transform:translate(11px,7px) rotate(76deg)}90%{transform:translate(2px,28px) rotate(181deg);opacity:0}}
+@keyframes wingWave{from{opacity:.98;transform:scale(.32)}to{transform:scale(1.25);opacity:0}}
+@keyframes wingShine{0%,100%{opacity:.08;transform:scale(.55)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes wingSpin{to{transform:rotate(360deg)}}
+#stations.many:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr)) 12cqw;gap:1cqw}
+#stations.many .source{padding:0;gap:.1cqw;font-size:2.65cqw}
+#stations.many .source>.sprite:first-child{width:9cqw}
+#stations .switchKit{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#705437;color:#ffffdd;border-radius:2.8cqw;font-weight:bold;font-size:2.8cqw}
+#stations .switchKit svg{width:5cqw;height:5cqw}
+#stations .switchKit.needed{box-shadow:inset 0 0 0 2px #ffe28b}

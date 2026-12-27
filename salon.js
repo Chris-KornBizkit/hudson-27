@@ -7,7 +7,7 @@ const libraryPlan=[
 ];
 let passageOpen=false;
 function togglePassage(){
- if(!complete()||editing>=0)return;
+ if(chapter()<20||editing>=0)return;
  visitArea(1);
  passageOpen=!passageOpen;
  library.classList.toggle('passageOpen',passageOpen);
@@ -15,8 +15,8 @@ function togglePassage(){
  chime('win')
 }
 const rearArt={10:12,11:13,12:10,13:11,16:14,17:15};
-const roomOf=i=>i>=10?1:0;
-const workArea=()=>editing<0?Number(hasLibrary()):roomOf(editing);
+const roomOf=i=>Math.floor(i/10);
+const workArea=()=>editing<0?roomOf(Math.min(jobs.length-1,chapter())):roomOf(editing);
 const library=$('library'),bookcase=$('stock');
 function surfaceFrame(){
  return editing>=10?[viewX,viewY,worldScale]:[baseX,baseY,sf]
@@ -50,7 +50,7 @@ function salonFurniture(i,pos){
  '<div class="pose" style="transform:'+tilt+'">'+sprite('salon',back?rearArt[i]:i-10)+ornament+'</div></div>'
 }
 function stockBooks(){
- const level=Math.max(0,chapter()-11);
+ const level=Math.max(0,Math.min(9,chapter()-11));
  if(bookcase.dataset.level===String(level))return;
  bookcase.dataset.level=level;
  // Fixed shelf origins follow the three banks of millwork around the hearth.
@@ -70,7 +70,7 @@ function stockBooks(){
 }
 function drawLibrary(){
  const active=hasLibrary();
- if(!complete()||editing>=0)passageOpen=false;
+ if(chapter()<20||editing>=0)passageOpen=false;
  library.classList.toggle('passageOpen',passageOpen);
  library.hidden=!active;
  $('shade').setAttribute('d',baseShade+(active?' M42 813L266 724 429 805 429 950 285 1030 73 892 55 882Z':''));
@@ -79,13 +79,13 @@ function drawLibrary(){
  stockBooks();
  library.classList.toggle('lit',chapter()>=15);
  library.classList.toggle('musicRoom',chapter()>=17);
- library.classList.toggle('celebrate',complete());
+ library.classList.toggle('celebrate',chapter()>=20);
  let html='';
  for(let i=10;i<20;i++){
   const pos=i===editing?draft:s.loc[i];
   if(pos)html+=salonFurniture(i,pos)
  }
- if(editing<0&&!complete()&&!look){
+ if(editing<0&&chapter()<20&&!look){
   const i=chapter(),[x,y]=plan[i];
   html+=btn('task',ready()||s.pending?svg('check'):sprite('nails',5),'spot '+(ready()||s.pending?'ready':''),jobs[i][1]+' · Task').replace('<button','<button style="left:'+x+'px;top:'+y+'px"')
  }

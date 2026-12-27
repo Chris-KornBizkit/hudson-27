@@ -5,7 +5,7 @@ const house={size:1254,left:431.5,top:639,scale:.384,focus:[628,883]};
 const areas=[
  ['Foyer & Hall','Foyer',628,893,'가구를 하나씩 만들고 원하는 자리에 놓아 보세요.'],
  ['Library & Salon','Library',248,910,'독서 소파와 사다리를 들이고 이웃들과 레코드 감상회를 여는 곳이에요.'],
- ['Kitchen & Dining','Kitchen',1006,911,'체크무늬 바닥을 따라 조리대에서 식탁까지 이어집니다.'],
+  ['Kitchen & Dining','Kitchen',1000,910,'체크무늬 바닥을 따라 조리대에서 식탁까지 이어집니다.'],
  ['Private Rooms','Bedrooms',302,685,'푸른 벽 너머로 침실과 아침 햇살이 드는 복도가 이어집니다.'],
  ['Attic Workshop','Workshop',953,698,'목조 들보 아래에 재봉기와 목공 선반을 놓을 자리예요.'],
  ['Glasshouse','Glasshouse',970,407,'유리 천장 아래에서 씨앗을 틔우고 화단을 키웁니다.'],
@@ -27,8 +27,9 @@ function fit(w,h){
 }
 function resetScene(area=workArea()){
  stopMapMotion();manual=false;
- [centerX,centerY]=area?[250,895]:house.focus;region=area;
- zoom=editing>=0?1.34:area?1.16:1;overview=false;positionScene()
+ [centerX,centerY]=area?area===1?[250,895]:areas[area].slice(2,4):house.focus;region=area;
+ zoom=editing>=20?Math.max(roomData(editing)[0][2],1.53):editing>=0?1.34:area>=2?newWings[area-2][0][2]:area?1.16:1;
+ if(editing>=20&&draft)[centerX,centerY]=draft;overview=false;positionScene()
 }
 function stopMapMotion(){
  cancelAnimationFrame(moveId);moveId=0
@@ -57,7 +58,7 @@ function visitArea(i){
  closeDialog();overview=false;look=false;
  setPage('map');
  const [, ,x,y]=areas[i];const point=i?[x,y]:house.focus;
- glideTo(point[0],point[1],i?1.12:1,i);
+ glideTo(point[0],point[1],newWings[i-2]?.[0][2]??(i?1.12:1),i);
  renderMap()
 }
 function exploreArea(i){
@@ -71,11 +72,14 @@ function positionScene(){
  if(overview&&!moveId)zoom=box.min;
  zoom=clamp(zoom,editing>=0?1:box.min,3.75);
  worldScale=zoom*box.normal;
- const edgeX=Math.min(627,box.x/worldScale), edgeY=Math.min(627,h*.257/worldScale);
+ const edgeX=Math.min(627,zoom>1?92:box.x/worldScale), edgeY=Math.min(627,zoom>1?95:h*.257/worldScale);
  const drift=clamp((zoom-box.min)*2.3,0,1)*(627-edgeY);
  centerY=clamp(centerY,627-drift,627+drift)
  centerX=clamp(centerX,edgeX,1254-edgeX);
- if(editing>=0){
+ if(editing>=20){
+  const [x1,x2,y1,y2]=roomData(editing)[1];
+  centerX=clamp(centerX,x1-70,x2+70);centerY=clamp(centerY,y1-85,y2+60)
+ }else if(editing>=0){
   centerX=editing>=10?clamp(centerX,99,415):clamp(centerX,454,805);
   centerY=clamp(centerY,714,1065)
  }
@@ -85,6 +89,7 @@ function positionScene(){
  const focus=zoom<.73&&!overview&&editing<0;
  const side=overview||focus;
  const spotSize=clamp(w*.12,44,63)/sf;
+ wingLayer.style.setProperty('--libraryHit',spotSize*house.scale+'px');wingWeather();
  library.style.setProperty('--libraryHit',spotSize*house.scale+'px');
  $('buildSpot').style.setProperty('--hit',spotSize+'px');
  if(manual&&!overview&&editing<0&&!moveId&&!side){
@@ -138,9 +143,9 @@ function paintPins(w,h,compact){
  for(let i=0;i<areas.length;i++){
   const pin=pins.children[i],a=areas[i];
   let x=viewX+a[2]*worldScale, y=viewY+a[3]*worldScale;
-  if(i===1&&pin.dataset.open!==String(hasLibrary())){
-   pin.dataset.open=String(hasLibrary());
-   pin.querySelector('svg').outerHTML=hasLibrary()?svg('check'):lockIcon
+  if(pin.dataset.open!==String(openArea(i))){
+   pin.dataset.open=String(openArea(i));
+   pin.querySelector('svg').outerHTML=openArea(i)?svg('check'):lockIcon
   }
   const edge=(homeView&&(i===1||i===2)||!overview&&!compact&&region===1&&i===0&&zoom<1.42)&&(x<45||x>w-45);
   if(edge){x=i===1?27:w-27;y=h*.49}
@@ -151,7 +156,7 @@ function paintPins(w,h,compact){
   );
   pin.hidden=!visible;
   if(!visible)continue;
-  const cls='areaPin'+(edge?' edge '+(i===1?'west':'east'):'')+(i===region?' target':'')+(i===0?' activeRoom':'');
+  const cls='areaPin'+(edge?' edge '+(i===1?'west':'east'):'')+(i===region?' target':'')+(i===workArea()?' activeRoom':'');
   if(pin.className!==cls)pin.className=cls;
   pin.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)'
  }
@@ -160,22 +165,22 @@ function updateTour(){
  const stamp=[region,overview,chapter(),s.pending].join(':');
  if(lastTour===stamp)return;
  lastTour=stamp;
- const built=Math.max(0,Math.min(10,chapter()-region*10)),playable=region===0||region===1&&hasLibrary();
+ const built=Math.max(0,Math.min(10,chapter()-region*10)),playable=openArea(region);
  const a=areas[region],prev=(region+areas.length-1)%areas.length,next=(region+1)%areas.length;
  tour.innerHTML='<div class="location">'+(overview?'Estate &nbsp; · &nbsp; '+chapter()+' / 100':'Staff Quarters &nbsp; · &nbsp; '+String(region+1).padStart(2,'0')+' / 10')+'</div>'+
  '<section class="wood areaCard"><div class="tourHead">'+btn('zone:'+prev,svg('left'),'round','Previous area')+
  '<div><small>'+(!playable?lockIcon+' Preview':'<i></i> '+built+'/10 complete')+' &nbsp; · &nbsp; '+rangeFor(region)+'</small><h2>'+a[0]+'</h2></div>'+
  btn('zone:'+next,svg('right'),'round','Next area')+'</div><p>'+a[4]+'</p>'+
  '<div class="tourButtons">'+btn('areaIndex','Chapters','soft')+
- (overview&&region!==workArea()?btn('visit:'+region,'Explore','gold'):'')+btn('visit:'+workArea(),hasLibrary()?'Library':'Foyer','mainBtn')+'</div></section>'
+ (overview&&region!==workArea()?btn('visit:'+region,'Explore','gold'):'')+btn('visit:'+workArea(),activeName(),'mainBtn')+'</div></section>'
 }
 function chapterIndex(){
  const rows=areas.map(([name],i)=>{
   const items=milestones[i].map((text,k)=>{
    const index=i*10+k,part=index<chapter()?'built':index===chapter()&&index<jobs.length?'current':'';
-   return '<li class="'+part+'"><span>'+String(index+1).padStart(2,'0')+'</span><b>'+text+'</b>'+(part==='built'?svg('check'):part==='current'?'Now':'')+'</li>'
+   return '<li class="'+part+'"><span>'+String(index+1).padStart(2,'0')+'</span><b>'+(jobs[index]?.[1]||text)+'</b>'+(part==='built'?svg('check'):part==='current'?'Now':'')+'</li>'
   }).join('');
-  return '<details '+(region===i?'open':'')+'><summary><small>'+rangeFor(i)+'</small><b>'+name+'</b>'+(i>=2||i===1&&!hasLibrary()?lockIcon:Math.min(10,chapter()-10*i)+'/10')+'</summary>'+
+  return '<details '+(region===i?'open':'')+'><summary><small>'+rangeFor(i)+'</small><b>'+name+'</b>'+(!openArea(i)?lockIcon:Math.min(10,chapter()-10*i)+'/10')+'</summary>'+
   '<ol>'+items+'</ol>'+btn('visit:'+i,i?'Explore Area':'View Foyer','soft')+'</details>'
  }).join('');
  popup('Estate Chapters','<div id="chapters">'+btn('panorama','<span>Estate Preview '+svg('zoom')+'</span>','vision')+

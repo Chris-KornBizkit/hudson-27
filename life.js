@@ -116,8 +116,8 @@ const ambience=(()=>{
  return {audio,buzz,toggle,rows,supported,next,label}
 })();
 function recordParty(){
- if(!complete())return;
+ if(chapter()<20)return;
  popup('The Record Party','<div class="partyArt">'+sprite('bindery',34)+'<h3 class="nowPlaying">'+ambience.label()+'</h3><p>서재와 응접실 10/10 · 첫 감상회가 열렸어요. 다음 곡을 고르거나 저택을 자유롭게 둘러보세요.</p></div>'+
  actions(btn('passage',passageOpen?'Close Passage':'Open Passage','mainBtn'),btn('shuffle','Next Track','gold'))+
- actions(btn('work','Free Play','soft'),btn('visit:1','Library','soft')))
+ actions(btn('nextRoom:20','Ch. 21 · Kitchen','mainBtn'),btn('visit:1','Library','soft')))
 }

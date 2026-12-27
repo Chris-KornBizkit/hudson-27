@@ -108,10 +108,23 @@ const conversations=[
  ['쿠키를 가져온 분부터요.','다음번엔 주방에 큰 식탁을 놓자고 하시네요. 일단 한 곡 들어요.']]
 
 ];
+// Room endings can be replayed from the Journal without awarding anything again.
+for(let i=21;i<=jobs.length;i++){
+ if(i%10===0){
+  const [title,,question,a,resA,b,resB]=events[i/10-3];
+  conversations.push([title,0,3,jobs[i-1][6],question,[a,resA],[b,resB]])
+ }else{
+  const [small,big,first,second,who,issue]=jobs[i],other=(who+1+i%3)%4;
+  conversations.push([big,who,other,issue,
+   ['제가 재료를 가져올까요?','가장 먼저 확인할 건 뭐죠?','이번엔 어떻게 나눠서 하죠?'][i%3],
+   [small+'부터 만들어요.',first.map(getName).join(' · ')+' 준비할게요.'],
+   [big+' 자리부터 볼까요?',second.map(getName).join(' · ')+' 조립할 공간을 비워 둘게요.']])
+ }
+}
 let scene=null;
 function sceneList(){
  const unlocked=conversations.slice(0,chapter()+1);
- popup('Conversations',unlocked.map(([name,a,b],i)=>line('replay:'+i,face(a),name,cast[a]+' & '+cast[b],i===20?'Party':'Ch. '+(i+1))).join('')+actions(btn('album','Journal','soft')))
+ popup('Conversations',unlocked.map(([name,a,b],i)=>line('replay:'+i,face(a),name,cast[a]+' & '+cast[b],i>=20&&i%10===0?'Finale':'Ch. '+(i+1))).join('')+actions(btn('album','Journal','soft')))
 }
 function showScene(i,returnTo){
  if(!Number.isInteger(i)||i<0||i>chapter()||!conversations[i])return;
@@ -129,9 +142,9 @@ function drawScene(){
  const progress=[0,1,2].map(k=>'<i class="'+(k<=turn?'lit':'')+'"></i>').join('');
  const portrait=(id,n)=>'<i aria-hidden="true" class="actor side'+n+' actor'+id+(side===n?' speaking':'')+'"></i>';
  const control=turn===1?'<div class="answers"><small>Reply as '+cast[a]+'</small>'+[option1,option2].map((opt,k)=>btn('reply:'+k,opt[0]+svg('right'),'answer')).join('')+'</div>':
-  actions(turn===0?btn('sceneExit','Skip','soft'):'',btn(turn===2?'sceneExit':'sceneNext',turn===0?'Next':returnTo==='board'?'Merge':returnTo==='archive'?'Stories':returnTo==='party'?'Party':returnTo==='library'?'Library':'Foyer','mainBtn'));
+  actions(turn===0?btn('sceneExit','Skip','soft'):'',btn(turn===2?'sceneExit':'sceneNext',turn===0?'Next':returnTo==='board'?'Merge':returnTo==='archive'?'Stories':returnTo==='event'?'View':returnTo==='party'?'Party':returnTo==='library'?'Library':'Foyer','mainBtn'));
  inner.innerHTML='<section class="story"><div class="storyArt">'+portrait(a,0)+portrait(b,1)+
-  '<div class="sceneTag"><small>'+(i===20?'Party':'Chapter '+(i+1))+'</small><h2 id="modalTitle">'+title+'</h2></div>'+
+  '<div class="sceneTag"><small>'+(i>=20&&i%10===0?'Finale':'Chapter '+(i+1))+'</small><h2 id="modalTitle">'+title+'</h2></div>'+
   btn('sceneExit',svg('close'),'round close','Skip')+'</div><div class="sceneBody"><div class="sceneHead"><b>'+cast[speaker]+'</b><span>'+progress+'</span></div>'+
   (turn===2?'<div class="quoted">'+cast[a]+' · '+choice[0]+'</div>':'')+'<p lang="ko" aria-live="polite">'+text+'</p>'+control+'</div></section>';
  if(!dialog.open)dialog.showModal();
@@ -147,6 +160,7 @@ function sceneAction(id,n){
   if(returnTo==='archive')sceneList();
   else if(returnTo==='board')goWork();
   else if(returnTo==='library')visitArea(1);
+  else if(returnTo==='event')roomParty(i/10-3);
   else if(returnTo==='party')recordParty();
   else if(i===0&&!s.stamp)save()
  }

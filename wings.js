@@ -1,0 +1,83 @@
+"use strict";
+const newWings=[
+ [[1000,910,1.4],[875,1128,848,1000],"M824 805L996 720 1222 815 1203 901 1108 968 977 1040 824 954Z",[[898,922,46,0],[936,865,68,0],[1037,869,72,1],[1085,909,50,1],[1160,878,78,1],[1021,975,47,1],[887,889,56,0],[980,913,65,1],[950,963,84,0],[983,844,75,0]],"--v--vlg--"]
+];
+const events=[
+ ["Brunch Service","브런치 리허설","식탁 끝에 손님 한 분이 더 오셨어요. 뭘 먼저 내볼까요?","따뜻한 빵부터.","접이식 도마를 펼쳤어요. 끝 조각은 제 몫이죠?","주전자부터 돌려요.","서재에서 찻잔 소리를 듣고 두 사람이 더 왔어요.","이제 아침 조가 쉬러 갈 위층을 손볼 차례예요."]
+];
+
+// All placements use the same coordinates as the base estate illustration.
+const roomData=i=>newWings[roomOf(i)-2];
+const openArea=a=>a*10<jobs.length&&a*10<=chapter();
+const activeName=()=>areas[workArea()][1];
+const roomProgress=()=>activeName()+' '+(chapter()-10*workArea());
+const latestEvent=()=>events[events.length-1];
+const wingLayer=$('wings');
+function clampWing(i,x,y){
+ const [,bounds,,slots]=roomData(i);
+ const [left,right,top,bottom]=bounds,[ox,oy,w]=slots[i%10];
+ const half=.25*w;
+ // Architectural pieces stay near their mounting points.
+ const fixed=[30,31,34,36,39,44,49,56,59,67,69,70,77,79,87,88,89,90,91,92,93,94,95,97].includes(i);
+ if(fixed)return [Math.round(clamp(x,ox-w*.44,ox+w*.44)),Math.round(clamp(y,oy-w*.3,oy+w*.3))];
+ x=clamp(x,Math.min(left+half,ox),Math.max(right-half,ox));
+ const side=Math.max(-1,Math.min(1,(x-left)/(right-left)*2-1));
+ const rise=[56,53,52,32,5,0,32,0][roomOf(i)-2]*Math.abs(side);
+ return [Math.round(x),Math.round(clamp(y,Math.min(top+rise*.5,oy),Math.max(bottom-rise,oy)))]
+}
+function drawWings(){
+ let paths='',markup='';
+ for(let r=0;r<newWings.length&&openArea(r+2);r++){
+  const [,,path,slots,effects]=newWings[r],start=(r+2)*10;
+  paths+='<path d="'+path+'"/>';
+  let html='';
+  for(let j=0;j<10;j++){
+   const i=start+j, [ox,oy,w]=slots[j],pos=i===editing?draft:s.loc[i];
+   if(!pos){
+    if(i===chapter()&&editing<0&&!look){
+     const lit=ready()||s.pending;
+     html+=btn('task',lit?svg('check'):sprite('nails',5),'spot '+(lit?'ready':''),jobs[i][1]+' · Task').replace('<button','<button style="left:'+ox+'px;top:'+oy+'px"')
+    }
+    continue
+   }
+   const [x,y]=pos,dir=facing(i),frame=dir>=2?10+rearFrames[r].indexOf(10+j):j;
+   const effect=effects[j],z=i===editing?2800:Math.round(y+w*.33);
+   const transform='scaleX('+(dir%2?-1:1)+') skewY(-6deg)';
+   html+='<div class="obj libItem'+(i===editing?' focus':'')+(flash===i?' installed':'')+'" data-object="'+i+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;z-index:'+z+'">'+
+    (i===editing?'<i class="turnBase"><i style="transform:rotate('+(45+90*dir)+'deg)"></i></i>':'')+
+    '<div class="pose" style="transform:'+transform+'">'+sprite(chaptersArt[r],frame)+'</div>'+
+    (effect==='-'?'':'<i class="wingFx fx'+effect+'">'+({n:'♫',z:'z',s:'❧',g:'✦'}[effect]||'')+'</i>')+'</div>'
+  }
+  markup+='<div class="roomGroup" data-wing="'+r+'">'+html+'</div>'
+ }
+ if($('renovated').dataset.paths!==paths){$('renovated').innerHTML=paths;$('renovated').dataset.paths=paths}
+ $('shade').style.opacity=openArea(9)?0:1;
+ if(wingLayer.cache!==markup||editing>=20){wingLayer.innerHTML=markup;wingLayer.cache=markup}
+ wingWeather()
+}
+function wingWeather(){
+ const w=viewport.clientWidth,h=viewport.clientHeight;
+ const stop=!s.motion||overview||document.hidden||game.inert||dialog.open||!w||zoom<.73;
+ for(const group of wingLayer.children){
+  const [x,y]=newWings[group.dataset.wing][0];
+  const dx=Math.abs(viewX+x*worldScale-w/2),dy=Math.abs(viewY+y*worldScale-h/2);
+  group.classList.toggle('paused',stop||dx>w/2+worldScale*170||dy>h/2+worldScale*130);
+  group.hidden=!!w&&!overview&&(dx>w/2+worldScale*410||dy>h/2+worldScale*285)
+ }
+}
+function roomParty(r){
+ const ev=events[r],end=(r+3)*10;
+ if(!ev||chapter()<end)return;
+ const next=end<jobs.length,finale=end===100;
+ popup(ev[0],'<div class="center"><div class="bigItem">'+sprite(chaptersArt[r]+'kit',34)+'</div><h3>'+ev[1]+' · '+end+' / 100</h3></div><p>'+ev[7]+'</p>'+
+  actions(btn('visit:'+(r+2),areas[r+2][1],'soft'),next?btn('nextRoom:'+end,'Ch. '+(end+1)+' · '+areas[r+3][1],'mainBtn'):btn('wholeEstate',finale?'House Tour':'Estate','mainBtn'))+
+  actions(btn('album','Journal','soft'),btn('work',next?'Merge':'Free Play','soft')))
+}
+function kitMenu(){
+ const choices=[];
+ for(let a=1;a<=workArea();a++){
+  const start=5+(a-1)*4,needed=needs().filter(t=>!s.pending&&!count(t)&&group(t)>=start&&group(t)<start+4);
+  choices.push(line('kit:'+a,piece(start+100),areas[a][0],family.slice(start,start+4).join(' · '),needed.length?'Needed':stationPage===a?'Active':'Select',stationPage===a?'sel':''))
+ }
+ popup('Tool Kits',choices.join('')+actions(btn('work','Board','soft')))
+}

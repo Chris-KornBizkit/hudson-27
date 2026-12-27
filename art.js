@@ -20,8 +20,16 @@ const propFrames=[
  [402,396,224],
  [619,397,190]
 ];
+const chaptersArt=["pantry"];
 const atlas={salon:[1254,1254],bindery:[1254,1254],parts:[1536,1024,6,4],tools:[1448,1086,4,3],nails:[1536,1024,3,2],props:[810,608],furniture:[1261,1247],reverse:[1254,1254],cast:[1536,1024]};
+for(const key of chaptersArt){
+ atlas[key]=[1254,1254,4];atlas[key+'kit']=[1254,1254,6]
+}
 function rect(a,i){
+ if(atlas[a].length===3){
+  const n=atlas[a][2],size=1254/n;
+  return [i%n*size+1,Math.floor(i/n)*size+1,size-2,size-2]
+ }
  if(a==='salon')return [
  [22,52,274,256],[348,7,237,301],[622,39,324,258],[961,13,284,295],
  [16,347,294,274],[354,314,213,310],[636,325,301,300],[999,315,205,311],
@@ -46,11 +54,16 @@ function sprite(a,i,cls=''){
  return '<span aria-hidden="true" class="sprite '+cls+'"><i class="sheet '+a+'" style="width:'+100*r/k+'%;height:'+100*b/k+'%;background-size:'+100*w/r+'% '+100*h/b+'%;background-position:'+100*x/(w-r)+'% '+100*y/(h-b)+'%"></i></span>'
 }
 function jobIcon(i,accessory=false){
+ if(i>=20)return sprite(chaptersArt[Math.floor(i/10)-2]+(accessory?'kit':''),i%10+(accessory?24:0));
  if(i>=10)return accessory?sprite('bindery',24+i-10):sprite('salon',i-10);
  return sprite(accessory?'props':'furniture',i)
 }
 function piece(t,cls=''){
  t=Math.abs(t);
+ if(t>1000||t>=109&&t<100+makers.length){
+  const k=(t>1000?group(t):t-100)-9;
+  return sprite(chaptersArt[Math.floor(k/4)]+'kit',6*(k%4)+(t>1000?t%10-1:4),cls)
+ }
  if(t>=105&&t<=108)return sprite('bindery',6*(t-105),cls);
  if(t>=51&&t<90)return sprite('bindery',6*(group(t)-5)+t%10,cls);
  if(maker(t))return t===104?sprite("nails",4,cls):sprite("tools",t-100,cls);

@@ -7,7 +7,7 @@ const plan=[
 ];
 // Keep foyer decoration IDs separate from the new chapter numbers.
 const decorPlan=plan.splice(10);
-plan.push(...libraryPlan);
+plan.push(...libraryPlan,...newWings.flatMap(a=>a[3]));
 const visual=[0,1,2,3,4,5,6,7,8,9,10,11,15,13];
 let editing=-1,draft=null,overview=false,look=false,flash=-1;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -16,7 +16,7 @@ const desktop=()=>matchMedia("(min-width:900px) and (min-height:580px)").matches
 // Turns are relative to each original pose. Pre-rotation saves have no turns.
 const backs={0:0,2:1,4:2,5:3};
 const isWall=i=>[1,3,6,7].includes(i);
-const turnCount=i=>(i>=10?rearArt:backs)[i]===undefined?2:4;
+const turnCount=i=>i>=20?(rearFrames[roomOf(i)-2].includes(i%10+10)?4:2):(i>=10?rearArt:backs)[i]===undefined?2:4;
 let draftTurn=0;
 function facing(i){
  const turns=i===editing?draftTurn:s.turns?.[i]??0;
@@ -91,7 +91,7 @@ function renderObjects(){
  if(s.step<10&&editing!==4)html+=furnish(4,[847,783],14,true);
  s.decor.forEach((v,k)=>{if(v)html+=furnish(k+10,decorPlan[k],visual[k+10],true)});
  if(editing>=0&&editing<10)html+=furnish(editing,draft);
- drawLibrary();
+ drawLibrary();drawWings();
  $('objects').innerHTML=html;
  flash=-1;
  let spot="";
@@ -107,6 +107,7 @@ function beginPlace(i){
 }
 function cancelPlace(){editing=-1;draft=null;resetScene(region);renderMap()}
 function constrain(i,x,y){
+ if(i>=20)return clampWing(i,x,y);
  if(i>=10)return clampLibrary(i,x,y);
  const [ox,oy]=plan[i];
  const right=facing(i)%2===1;
@@ -147,7 +148,7 @@ function applyPlace(){
  if(adding){
  if(!install(...draft))return;
  }else s.loc[id]=draft.slice();
- if(draftTurn||s.turns){s.turns??=Array(10).fill(0);if(id>=10&&s.turns.length===10)s.turns.push(...Array(10).fill(0));s.turns[id]=draftTurn}
+ if(draftTurn||s.turns){s.turns??=Array(10).fill(0);while(id>=s.turns.length)s.turns.push(...Array(10).fill(0));s.turns[id]=draftTurn}
  editing=-1;draft=null;flash=id;undo=null;selected=-1;save();resetScene(roomOf(id));renderAll();
  const el=document.querySelector('[data-object="'+id+'"]');if(el)burst(el,22);
  chime('win');ambience.buzz('install');if(adding)showCompletion(id);else toast("배치가 저장됐어요.")
@@ -181,7 +182,7 @@ viewport.addEventListener('pointermove',e=>{
  slid=true;const now=gesturePoint();
  if(dragFurniture&&editing>=0){
   const [ox,oy,z]=surfaceFrame();draft=constrain(editing,(p[0]-ox)/z+dragOffset[0],(p[1]-oy)/z+dragOffset[1]);
-  const el=$(editing>=10?'salonItems':'objects').querySelector('.focus');
+  const el=$(editing>=20?'wings':editing>=10?'salonItems':'objects').querySelector('.focus');
   if(el){const [x,y]=onPanel(editing,draft);el.style.left=editing>=10?x+'px':x/10.24+'%';el.style.top=editing>=10?y+'px':y/15.36+'%'}
  }else{
   const ratio=touchBase.d&&now.d?now.d/touchBase.d:1;
@@ -232,6 +233,7 @@ function drawLeaves(t){
  }
 }
 function weather(){
+ wingWeather();
  if(leafFrame)cancelAnimationFrame(leafFrame);leafFrame=0;
  const c=$('weather');
  c.hidden=!s.motion||!showFoyerFX||overview||document.hidden||!viewport.clientWidth||game.inert||dialog.open;

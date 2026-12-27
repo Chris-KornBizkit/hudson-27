@@ -25,7 +25,7 @@ const accounts=(()=>{
  }
  const active=()=>!!session?.uid;
  const here=c=>session===c&&(!c.uid||api?.user()?.uid===c.uid);
- const title=x=>x.step>=lastStep?'Ch. 20 Complete':'Ch. '+(1+Math.floor(x.step/2))+' · '+(x.pending?'Ready to Place':jobs[Math.floor(x.step/2)][x.step%2]);
+ const title=x=>x.step>=lastStep?'Ch. '+jobs.length+' Complete':'Ch. '+(1+Math.floor(x.step/2))+' · '+(x.pending?'Ready to Place':jobs[Math.floor(x.step/2)][x.step%2]);
  const rank=x=>x.step*2+Number(x.pending);
  const dt=t=>new Date(t).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
  function note(message,error=false){
