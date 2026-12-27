@@ -4,14 +4,16 @@ const newWings=[
  [[302,670,1.22],[125,480,630,736],"M30 610L270 522 367 558 427 582 489 577 549 605 544 715 400 780 262 717 90 774 64 732Z",[[190,629,86,0],[114,675,68,0],[280,654,49,1],[213,705,93,0],[368,643,86,1],[152,712,65,0],[471,670,60,1],[422,662,80,1],[326,714,74,1],[386,724,68,0]],"s--z-v--z-"],
  [[949,678,1.32],[775,1112,638,751],"M704 603L858 562 974 554 1053 578 1140 637 1184 708 1176 754 1138 781 998 719 862 777 707 719Z",[[815,714,40,0],[889,735,64,0],[952,692,58,0],[886,679,61,0],[1074,653,80,1],[1012,705,51,1],[809,677,57,0],[1087,715,73,1],[939,715,50,0],[1009,624,86,1]],"---m-g-m-l"],
  [[969,409,1.75],[892,1035,371,488],"M852 291L968 177 1076 259 1088 382 1033 516 950 519 852 435Z",[[920,435,38,0],[892,405,54,0],[967,445,49,0],[1009,403,43,1],[935,468,37,0],[1009,472,49,1],[1019,299,60,1],[947,391,59,0],[1040,372,58,1],[952,261,102,0]],"--srg-wssg"],
- [[629,124,1.23],[313,953,75,184],"M0 0H1254V291L1087 276 969 175 853 268 823 206 406 206 350 250 166 179 0 279Z",[[553,159,65,0],[436,137,49,0],[358,162,89,0],[629,114,97,0],[773,154,70,1],[522,78,79,0],[883,111,96,1],[726,86,65,1],[803,109,63,0],[702,167,67,0]],"-rsr--s-r-"]
+ [[629,124,1.23],[313,953,75,184],"M0 0H1254V291L1087 276 969 175 853 268 823 206 406 206 350 250 166 179 0 279Z",[[553,159,65,0],[436,137,49,0],[358,162,89,0],[629,114,97,0],[773,154,70,1],[522,78,79,0],[883,111,96,1],[726,86,65,1],[803,109,63,0],[702,167,67,0]],"-rsr--s-r-"],
+ [[1093,485,1.44],[1081,1225,351,607],"M1088 286L1196 274 1254 382 1254 612 1141 660 1032 511 1088 382Z",[[1099,360,45,0],[1182,357,55,1],[1201,467,40,1],[1157,579,71,0],[1220,514,43,1],[1108,559,61,0],[1146,465,65,0],[1136,319,66,0],[1211,571,60,1],[1085,444,69,0]],"-rgwvvrgvl"]
 ];
 const events=[
  ["Brunch Service","브런치 리허설","식탁 끝에 손님 한 분이 더 오셨어요. 뭘 먼저 내볼까요?","따뜻한 빵부터.","접이식 도마를 펼쳤어요. 끝 조각은 제 몫이죠?","주전자부터 돌려요.","서재에서 찻잔 소리를 듣고 두 사람이 더 왔어요.","이제 아침 조가 쉬러 갈 위층을 손볼 차례예요."],
  ["Sleep In","늦잠 보장","야간조가 잠들었어요. 어디서 옷을 갈아입을까요?","옷장 뒤가 좋죠.","칸막이 하나로 불 켤 공간이 생겼어요.","욕실을 쓰죠.","새 수전 덕에 찬물 세례도 끝났어요.","다락 계단을 내려 보니 낡은 재봉틀과 도면이 있어요."],
  ["Open Workshop","공방 공개일","첫 승강기에 뭘 실을까요?","파종함을 실어요.","문이 손가락 하나 차이로 닫혔어요.","밀린 수선품부터요.","수건 더미 사이에서 씨앗 봉투를 찾았어요.","승강기 맞은편 온실에 볕이 들기 시작했어요."],
  ["First Harvest","첫 수확","온실에서 오렌지 세 알이 열렸어요. 어떻게 나눌까요?","브런치 주스로 짜요.","유리잔 세 개는 충분하겠어요.","껍질로 잼을 만들죠.","빵 도마 옆에 올려둘게요.","정원으로 이어지는 배수관을 따라가 보죠."],
- ["Water Test","물길 시운전","분수 물이 계단 아래로 흘러요. 물길을 어디로 돌리죠?","개울로 보내요.","새 한 마리가 날아와 발을 담그네요.","꽃밭에 대요.","장미 밑동까지 흙이 젖었어요.","하부 테라스에서 수영장 입구를 찾았어요."]
+ ["Water Test","물길 시운전","분수 물이 계단 아래로 흘러요. 물길을 어디로 돌리죠?","개울로 보내요.","새 한 마리가 날아와 발을 담그네요.","꽃밭에 대요.","장미 밑동까지 흙이 젖었어요.","하부 테라스에서 수영장 입구를 찾았어요."],
+ ["First Swim","첫 입수","물이 다 찼어요. 오늘 첫 기록을 누가 세울까요?","마일스가 먼저요.","수건을 챙기러 간 사이 벌써 한 바퀴 돌았네요.","같이 들어가요.","첫 기록은 물장구 대회로 남기죠.","유리 승강기 위로 무대가 보이네요. 서탑에 가 봐요."]
 ];
 
 // All placements use the same coordinates as the base estate illustration.
@@ -25,11 +27,26 @@ function gardenFocus(){
  const active=!complete()&&workArea()===6&&chapter()>=60;
  return [active?clamp(plan[chapter()][0],480,770):629,229]
 }
+// Project the timber walkways over the waterline, leaving the lap channel open.
+function poolDeck(){
+ return '<svg class="poolDeck" viewBox="0 0 1254 1254" aria-hidden="true"><defs>'+
+  '<pattern id="planks" patternUnits="userSpaceOnUse" width="36" height="9"><path fill="#c79b67" d="M0 0H36V9H0Z"/><path stroke="#80512e" stroke-width="1.3" d="M0 0H36M0 0V9"/><path stroke="#ffe1ae" stroke-width=".65" d="M0 1H36M7 5h19"/></pattern></defs>'+
+  '<path fill="#633c24" transform="translate(0 4)" d="M1072 433L1093 370H1195L1251 584 1226 629 1135 635 1087 580Z"/>'+
+  '<path fill="#338a96" d="M1105 390H1159L1202 556H1123Z"/>'+
+  '<path fill="url(#planks)" fill-rule="evenodd" stroke="#ffe2ab" stroke-width="2" d="M1072 433L1093 370H1195L1251 584 1226 629 1135 635 1087 580Z M1105 390H1159L1202 556H1123Z"/>'+
+  '<path fill="none" stroke="#b5f5f2" stroke-width="1.5" d="M1108 393H1157L1198 553H1126Z"/>'+
+  '<path class="wake" stroke="#c7fffa" stroke-width="2" stroke-dasharray="11 20 4 7" fill="none" d="M1112 408h43m-36 34h44m-46 47h56m-49 39h66"/></svg>'
+}
 function clampWing(i,x,y){
  const [,bounds,,slots]=roomData(i);
  const [left,right,top,bottom]=bounds,[ox,oy,w]=slots[i%10];
  const half=.25*w;
  // Architectural pieces stay near their mounting points.
+ if(roomOf(i)===7){
+  if(i===76)return [Math.round(clamp(x,1136,1157)),Math.round(clamp(y,459,481))];
+  const edge=i===73||i===77?24:12;
+  return [Math.round(clamp(x,ox-edge,ox+edge)),Math.round(clamp(y,oy-16,oy+16))]
+ }
  const fixed=[30,31,34,36,39,44,49,56,59,67,69,70,77,79,87,88,89,90,91,92,93,94,95,97].includes(i);
  if(fixed)return [Math.round(clamp(x,ox-w*.44,ox+w*.44)),Math.round(clamp(y,oy-w*.3,oy+w*.3))];
  x=clamp(x,Math.min(left+half,ox),Math.max(right-half,ox));
@@ -42,7 +59,7 @@ function drawWings(){
  for(let r=0;r<newWings.length&&openArea(r+2);r++){
   const [,,path,slots,effects]=newWings[r],start=(r+2)*10;
   paths+='<path d="'+path+'"/>';
-  let html='';
+  let html=r===5?poolDeck():'';
   for(let j=0;j<10;j++){
    const i=start+j, [ox,oy,w]=slots[j],pos=i===editing?draft:s.loc[i];
    if(!pos){
@@ -55,9 +72,9 @@ function drawWings(){
    const [x,y]=pos,dir=facing(i),frame=dir>=2?10+rearFrames[r].indexOf(10+j):j;
    const effect=effects[j],z=i===editing?2800:Math.round(y+w*.33);
    const transform='scaleX('+(dir%2?-1:1)+') skewY(-6deg)';
-   html+='<div class="obj libItem'+(i===editing?' focus':'')+(flash===i?' installed':'')+'" data-object="'+i+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;z-index:'+z+'">'+
+   html+='<div class="obj libItem'+(i===editing?' focus':'')+(flash===i?' installed':'')+'" data-object="'+i+'" data-side="'+dir+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;z-index:'+z+'">'+
     (i===editing?'<i class="turnBase"><i style="transform:rotate('+(45+90*dir)+'deg)"></i></i>':'')+
-    '<div class="pose" style="transform:'+transform+'">'+sprite(chaptersArt[r],frame)+'</div>'+
+    '<div class="pose" style="transform:'+transform+'">'+(i===76?'<i class="laneRope"></i>':sprite(chaptersArt[r],frame))+'</div>'+
     (effect==='-'?'':'<i class="wingFx fx'+effect+'">'+({n:'♫',z:'z',s:'❧',g:'✦'}[effect]||'')+'</i>')+'</div>'
   }
   markup+='<div class="roomGroup" data-wing="'+r+'">'+html+'</div>'

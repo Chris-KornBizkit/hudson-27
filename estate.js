@@ -10,7 +10,7 @@ const areas=[
   ['Attic Workshop','Workshop',949,678,'목조 들보 아래에 재봉기와 목공 선반을 놓을 자리예요.'],
   ['Glasshouse','Glasshouse',969,409,'유리 천장 아래에서 씨앗을 틔우고 화단을 키웁니다.'],
   ['Riverside Garden','Garden',629,124,'분수를 따라 강변 전망 데크와 장미 퍼걸러가 이어집니다.'],
- ['Pool & Bathhouse','Pool',1160,528,'타일 수영장 옆으로 사우나와 휴식 공간이 이어집니다.'],
+  ['Pool & Bathhouse','Pool',1093,485,'타일 수영장 옆으로 사우나와 휴식 공간이 이어집니다.'],
  ['Arts & West Tower','West Tower',228,451,'닫힌 무대의 막 너머에서 연주회가 열릴 예정이에요.'],
  ['Grand Hall & Roof','Grand Hall',617,492,'대계단에서 샹들리에가 빛나는 연회장과 옥상 정원으로 올라갑니다.']
 ];
