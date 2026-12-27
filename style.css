@@ -488,6 +488,8 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .sheet.suitekit{background-image:url("assets/suitekit.webp")}
 .sheet.atelier{background-image:url("assets/atelier.webp")}
 .sheet.atelierkit{background-image:url("assets/atelierkit.webp")}
+.sheet.canopy{background-image:url("assets/canopy.webp")}
+.sheet.canopykit{background-image:url("assets/canopykit.webp")}
 
 #wings{position:absolute;inset:0;pointer-events:none}
 #wings .spot{width:var(--libraryHit,56px);z-index:3800}
