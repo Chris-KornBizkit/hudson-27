@@ -41,7 +41,7 @@ const ambience=(()=>{
   finally{loading=false}
  }
  function gesture(e){
-  if(game.inert&&e.target.id!=='guest')return;
+  if(game.inert&&e.target.id!=='guest'&&!e.target.closest?.('#cinema'))return;
   unlocked=true;
   if(game.inert){if(enabled())audio();return}
   if(enabled()&&(!source||audioCtx.state!=='running'))play()

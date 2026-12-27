@@ -9,39 +9,72 @@ const visual=[0,1,2,3,4,5,6,7,8,9,10,11,15,13];
 let editing=-1,draft=null,overview=false,look=false,flash=-1;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const viewport=$("viewport"),room=$("foyer"),estate=$("estate");
-let zoom=1,panX=0,panY=0,sf=1,baseX=0,baseY=0;
 const desktop=()=>matchMedia("(min-width:900px) and (min-height:580px)").matches;
-function positionScene(){
- const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
- const bw=overview?1536:1024,bh=overview?1024:1536;
- const unit=overview?w/bw:Math.min(w/1024*1.02,h/(look?1130:1360));
- sf=unit*zoom;
- const ow=sf*bw,oh=sf*bh;
- const rx=Math.max(0,(ow-w)/2),ry=Math.max(0,(oh-h)/2);
- panX=clamp(panX,-rx,rx);panY=clamp(panY,-ry,ry);
- baseX=(w-ow)/2+panX;baseY=(h-oh)/2+panY;
- const el=overview?estate:room;
- el.style.width=ow+"px";el.style.height=oh+"px";el.style.transform='translate3d('+baseX+'px,'+baseY+'px,0)';
- estate.style.visibility=overview?"visible":"hidden";room.style.visibility=overview?"hidden":"visible";
- viewport.style.background=overview?'#163f34a3':'';
+// Turns are relative to each original pose. Pre-rotation saves have no turns.
+const backs={0:0,2:1,4:2,5:3};
+const isWall=i=>[1,3,6,7].includes(i);
+const turnCount=i=>backs[i]===undefined?2:4;
+let draftTurn=0;
+function facing(i){
+ const turns=i===editing?draftTurn:s.turns?.[i]??0;
+ return (plan[i][3]+turns)%turnCount(i)
 }
-function resetScene(){panX=panY=0;zoom=1;positionScene()}
-function magnify(target,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
- const n=clamp(target,1,3.6),ratio=n/zoom;
- panX=cx-viewport.clientWidth/2-(cx-viewport.clientWidth/2-panX)*ratio;
- panY=cy-viewport.clientHeight/2-(cy-viewport.clientHeight/2-panY)*ratio;
- zoom=n;positionScene();
+// The window and door share the same opening on opposite walls. Keep the
+// artwork out of the glass without rewriting another item's saved position.
+function westDoor(){
+ return !!(editing===7||s.loc[7])&&facing(7)===0
 }
-function showEstate(b){
- if(editing>=0)return;
- overview=b;resetScene();renderMap()
+function mounting(i){
+ if(i!==1&&i!==3)return null;
+ const side=facing(i)?1:-1;
+ if((side>0)!==westDoor())return null;
+ if(i===3)return [side*90,46,8,36];
+ if((editing===3||s.loc[3])&&facing(3)===facing(1))return [-side*354,-91,8,12];
+ return [0,0,16,38]
+}
+function onPanel(i,pos){
+ const mount=mounting(i);
+ if(!mount)return pos;
+ const [x,y,dx,dy]=mount,cx=facing(i)===plan[i][3]?plan[i][0]:1024-plan[i][0],cy=plan[i][1];
+ return [x+clamp(pos[0],cx-dx,cx+dx),y+clamp(pos[1],cy-dy,cy+dy)]
+}
+function turnLabel(){
+ return ['↘','↙','↖','↗'][facing(editing)]+' '+(draftTurn+1)+' / '+turnCount(editing)
+}
+function previewPose(){
+ const indicator=$('turnCount');
+ if(indicator)indicator.textContent=turnLabel();
+ const [x,y]=onPanel(editing,draft);
+ const px=baseX+x*sf,py=baseY+y*sf;
+ if(px<25||px>viewport.clientWidth-25||py<90||py>viewport.clientHeight*.72)resetScene();
+ renderObjects()
+}
+function rotateDraft(){
+ if(editing<0)return;
+ draftTurn=(draftTurn+1)%turnCount(editing);
+ // A wall anchor changes walls. Floor pieces pivot about their own base.
+ if(isWall(editing))draft=[1024-draft[0],draft[1]];
+ previewPose()
+}
+function restorePose(){
+ if(editing<0)return;
+ draft=plan[editing].slice(0,2);draftTurn=0;previewPose()
 }
 function furnish(i,xy,art=visual[i],extra=false){
- const [x,y]=xy,w=plan[i][2],flip=plan[i][3];
- const z=i===9?1:i===7?2:i===1||i===3||i===6?4:Math.round(y+w*.32);
- return '<div class="obj '+(i===editing?'focus ':'')+(i===9?'floor ':'')+(extra?'plant ':'')+(flip?'mirror ':'')+(flash===i?'installed':'')+'" data-object="'+i+'" style="width:'+w/10.24+'%;left:'+x/10.24+'%;top:'+y/15.36+'%;z-index:'+z+'">'+sprite('furniture',art)+(!extra||i===12?detail(i):'')+'</div>'
+ const [x,y]=extra?xy:onPanel(i,xy),w=plan[i][2],heading=extra?plan[i][3]:facing(i);
+ const flip=heading%2,back=heading>=2;
+ const z=i===9?1:i===7?2:isWall(i)?4:Math.round(y+w*.32);
+ // Match the long edge to the floor / wall slope without tipping the verticals.
+ const pitch=extra?0:(back?[-.06,0,-.13,0,0,-.105]:[-.13,-.19,-.17,-.18,0,-.12,-.26,-.25,0,.075])[i];
+ const artStyle='transform:scaleX('+(flip?-1:1)+') skewY('+Math.atan(pitch)+'rad) scaleY('+(back?(i===0 ? .91 : i===5 ? .93 : .96):1)+')';
+ const picture=back?sprite('reverse',backs[i]):sprite('furniture',art);
+ const detailArt=!extra||i===12?detail(i):'';
+ const ring=i===editing&&!isWall(i)?'<div class="turnBase" aria-hidden="true"><i style="transform:rotate('+(45+heading*90)+'deg)"></i></div>':'';
+ return '<div class="obj '+(i===editing?'focus ':'')+(i===9?'floor ':'')+(extra?'plant ':'')+(flash===i?'installed':'')+'" data-object="'+i+'" style="width:'+w/10.24+'%;left:'+x/10.24+'%;top:'+y/15.36+'%;z-index:'+z+'">'+ring+
+  '<div class="pose" style="'+artStyle+'">'+picture+detailArt+'</div></div>'
 }
 function renderObjects(){
+ room.classList.toggle('doorWest',westDoor());
  let html='';
  s.loc.forEach((pos,i)=>{if(i!==editing)html+=furnish(i,pos)});
  if(s.step<2&&editing!==0)html+=furnish(0,[557,722],12,true);
@@ -60,22 +93,40 @@ function renderObjects(){
 }
 function beginPlace(i){
  if(!s.loc[i]&&!(s.pending&&i===chapter()))return;
- closeDialog();overview=look=false;editing=i;draft=(s.loc[i]||plan[i]).slice(0,2);setPage('map');resetScene();renderMap()
+ closeDialog();overview=look=false;editing=i;draftTurn=s.turns?.[i]??0;draft=(s.loc[i]||plan[i]).slice(0,2);setPage('map');resetScene();renderMap()
 }
-function cancelPlace(){editing=-1;draft=null;renderMap()}
+function cancelPlace(){editing=-1;draft=null;resetScene();renderMap()}
 function constrain(i,x,y){
- let [ox,oy]=plan[i];
- if([1,3,6,7].includes(i)){
-  x=clamp(x,ox-(i===6?15:42),ox+(i===6?15:42));
-  y=oy+(x-ox)*(i===1?-.49:.49)+clamp(y-oy,i===7?-3:-23,i===7?3:23)
- }else if(i===5||i===0){
-  x=clamp(x,ox-(i===0?28:58),ox+(i===0?28:58));
-  y=oy-(x-ox)*.49+clamp(y-oy,0,165);
- }else if(i===8){x=clamp(x,618,772);y=clamp(y,813,908)-(x-665)*.51}
- else if(i===9){x=clamp(x,394,600);y=clamp(y,767,933)}
- else{
-  x=clamp(x,127,904);
-  y=clamp(y,631+Math.abs(x-511)*.5,1040-Math.abs(x-512)*.51);
+ const [ox,oy]=plan[i];
+ const right=facing(i)%2===1;
+ if(isWall(i)){
+  const slot=mounting(i);
+  if(slot){
+   const [, ,dx,dy]=slot,cx=Number(right)===plan[i][3]?ox:1024-ox;
+   return [Math.round(clamp(x,cx-dx,cx+dx)),Math.round(clamp(y,oy-dy,oy+dy))]
+  }
+  // Use distance along the wall, measured from the far corner.
+  const side=right?1:-1,origin=Math.abs(ox-512);
+  const [lo,hi]=i===7?[159,211]:i===6?[47,99]:i===3?[275,413]:[351,421];
+  const offset=clamp((x-512)*side,lo,hi);
+  x=512+side*offset;
+  const line=oy+(offset-origin)*.46;
+  y=i===7?line:clamp(y,line-46,line+55)
+ }else if(i===8){
+  x=clamp(x,251,773);
+  y=clamp(y,704+Math.abs(x-512)*.42,938-Math.abs(x-512)*.39)
+ }else if(i===9){
+  x=clamp(x,362,662);y=clamp(y,766,934-Math.abs(x-512)*.37)
+ }else{
+  // Project the footprint onto both diagonals. Taller furniture may overlap
+  // the wall while its feet must remain inside the parquet.
+  const w=plan[i][2],base=w*[.3,0,.27,0,.43,.21][i];
+  const span=w*(i===4?.23:.43),depth=w*(i===4?.22:.15);
+  const left=right?span:depth,east=right?depth:span;
+  x=clamp(x,46+span+depth,978-span-depth);
+  const minY=583+Math.max(.46*(512-x)+left,.46*(x-512)+east);
+  const maxY=Math.min(1047-depth,1118-Math.max(.59*(x-512)+left,.59*(512-x)+east));
+  y=clamp(y,minY-base,maxY-base)
  }
  return [Math.round(x),Math.round(y)]
 }
@@ -85,59 +136,75 @@ function applyPlace(){
  if(adding){
  if(!install(...draft))return;
  }else s.loc[id]=draft.slice();
- editing=-1;draft=null;flash=id;undo=null;selected=-1;save();renderAll();
+ if(draftTurn||s.turns){s.turns??=Array(10).fill(0);s.turns[id]=draftTurn}
+ editing=-1;draft=null;flash=id;undo=null;selected=-1;save();resetScene();renderAll();
  const el=document.querySelector('[data-object="'+id+'"]');if(el)burst(el,22);
  chime('win');ambience.buzz('install');if(adding)showCompletion(id);else toast("배치가 저장됐어요.")
 }
-let tappedFurniture=-1;
-let fingers=new Map(),touchBase=null,slid=false,dragFurniture=false,dragOffset=[0,0],startPoint=[0,0],lastZoomSwap=0;
-function sample(){
+let tappedFurniture=-1,tappedArea=-1,tappedSpot=false;
+const fingers=new Map();
+let touchBase=null,slid=false,dragFurniture=false,dragOffset=[0,0],startPoint=[0,0];
+function gesturePoint(){
  const [a,b]=fingers.values();if(!a)return null;
  return {x:b?(a[0]+b[0])/2:a[0],y:b?(a[1]+b[1])/2:a[1],d:b?Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])):0}
 }
 function surfacePoint(e){const r=viewport.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 viewport.addEventListener('pointerdown',e=>{
- if(e.button||e.target.closest('button'))return;
- let p=surfacePoint(e);
+ if(e.button)return;
+ stopMapMotion();
+ const p=surfacePoint(e);
  if(!fingers.size){
- slid=false;startPoint=p;
- tappedFurniture=Number(e.target.closest('.obj:not(.plant)')?.dataset.object??-1);
- dragFurniture=editing>=0&&!!e.target.closest('.focus');
- if(dragFurniture)dragOffset=[draft[0]-(p[0]-baseX)/sf,draft[1]-(p[1]-baseY)/sf]
+  slid=false;startPoint=p;
+  tappedFurniture=Number(e.target.closest('.obj:not(.plant)')?.dataset.object??-1);
+  tappedArea=Number(e.target.closest('[data-area]')?.dataset.area??-1);
+  tappedSpot=!!e.target.closest('.spot');
+  dragFurniture=editing>=0&&!!e.target.closest('.focus');
+  if(dragFurniture)dragOffset=[draft[0]-(p[0]-baseX)/sf,draft[1]-(p[1]-baseY)/sf]
  }else{slid=true;dragFurniture=false}
- fingers.set(e.pointerId,p);touchBase=sample();viewport.setPointerCapture(e.pointerId)
+ fingers.set(e.pointerId,p);touchBase=gesturePoint();viewport.setPointerCapture(e.pointerId)
 });
 viewport.addEventListener('pointermove',e=>{
  if(!fingers.has(e.pointerId)||!touchBase)return;
  const p=surfacePoint(e);fingers.set(e.pointerId,p);
- if(!slid&&Math.hypot(p[0]-startPoint[0],p[1]-startPoint[1])<4)return;
- slid=true;const now=sample();
- if(dragFurniture){draft=constrain(editing,(p[0]-baseX)/sf+dragOffset[0],(p[1]-baseY)/sf+dragOffset[1]);
- const el=$('objects').querySelector('.focus');el.style.left=draft[0]/10.24+'%';el.style.top=draft[1]/15.36+'%';
+ if(!slid&&Math.hypot(p[0]-startPoint[0],p[1]-startPoint[1])<5)return;
+ slid=true;const now=gesturePoint();
+ if(dragFurniture&&editing>=0){
+  draft=constrain(editing,(p[0]-baseX)/sf+dragOffset[0],(p[1]-baseY)/sf+dragOffset[1]);
+  const el=$('objects').querySelector('.focus');
+  if(el){const [x,y]=onPanel(editing,draft);el.style.left=x/10.24+'%';el.style.top=y/15.36+'%'}
  }else{
- panX+=now.x-touchBase.x;panY+=now.y-touchBase.y;
- if(touchBase.d&&now.d){
- if(zoom===1&&!overview&&editing<0&&now.d<touchBase.d&&Date.now()-lastZoomSwap>850&&touchBase.d>50){
- if(!fingers.pad)fingers.pad=touchBase.d;
- if(now.d<fingers.pad*.74){showEstate(true);lastZoomSwap=Date.now()}
- }else magnify(zoom*now.d/touchBase.d,now.x,now.y);
- }else positionScene()
+  const ratio=touchBase.d&&now.d?now.d/touchBase.d:1;
+  magnify(zoom*ratio,now.x,now.y,now.x-touchBase.x,now.y-touchBase.y)
  }
  touchBase=now
 });
 for(const evt of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(evt,e=>{
  if(!fingers.has(e.pointerId))return;
  const [x,y]=surfacePoint(e);
- if(!slid&&evt==='pointerup'&&editing<0&&tappedFurniture>=0&&!look&&s.loc[tappedFurniture])beginPlace(tappedFurniture);
- else if(!slid&&evt==='pointerup'&&editing>=0&&!dragFurniture){draft=constrain(editing,(x-baseX)/sf,(y-baseY)/sf);renderObjects()}
- fingers.delete(e.pointerId);touchBase=sample();fingers.pad=0;if(!fingers.size)dragFurniture=false
+ const tap=!slid&&evt==='pointerup'&&Math.hypot(x-startPoint[0],y-startPoint[1])<7;
+ fingers.delete(e.pointerId);touchBase=gesturePoint();
+ if(tap){
+  if(editing>=0&&!dragFurniture){const [dx,dy]=mounting(editing)||[0,0];draft=constrain(editing,(x-baseX)/sf-dx,(y-baseY)/sf-dy);renderObjects()}
+  else if(!look&&editing<0){
+   if(tappedArea>=0)exploreArea(tappedArea);
+   else if(tappedSpot)doTask();
+   else if(tappedFurniture>=0&&s.loc[tappedFurniture]&&!overview)beginPlace(tappedFurniture)
+  }
+ }
+ if(!fingers.size)dragFurniture=false
 });
-viewport.addEventListener('wheel',e=>{e.preventDefault();const p=surfacePoint(e);magnify(zoom*Math.exp(-e.deltaY*.0022),...p)},{passive:false});
-new ResizeObserver(positionScene).observe(viewport);
+viewport.addEventListener('click',e=>{if(e.detail>0)e.stopPropagation()},true);
+viewport.addEventListener('wheel',e=>{
+ e.preventDefault();const p=surfacePoint(e);
+ const factor=e.deltaMode===1 ? .035 : e.deltaMode===2 ? .45 : .0022;
+ magnify(zoom*Math.exp(-e.deltaY*factor),...p)
+},{passive:false});
+setupEstate();
+new ResizeObserver(()=>{positionScene();weather()}).observe(viewport);
 let leaves=[],leafFrame=0,lastTime=0;
 function drawLeaves(t){
  leafFrame=0;
- if(!s.motion||document.hidden||!viewport.clientWidth||overview)return;
+ if(!s.motion||document.hidden||!viewport.clientWidth||overview||!showFoyerFX)return;
  leafFrame=requestAnimationFrame(drawLeaves);
  if(t-lastTime<32)return;
  const dt=Math.min(.08,(t-lastTime)/1000);lastTime=t;
@@ -156,7 +223,7 @@ function drawLeaves(t){
 function weather(){
  if(leafFrame)cancelAnimationFrame(leafFrame);leafFrame=0;
  const c=$('weather');
- c.hidden=!s.motion||overview||document.hidden||!viewport.clientWidth||game.inert||dialog.open;
+ c.hidden=!s.motion||!showFoyerFX||overview||document.hidden||!viewport.clientWidth||game.inert||dialog.open;
  room.classList.toggle('paused',c.hidden);
  if(!c.hidden)leafFrame=requestAnimationFrame(drawLeaves)
 }
@@ -214,9 +281,9 @@ function hallLight(ctx,t){
   ctx.beginPath();ctx.arc(px,py,i%3+1.1,0,7);ctx.fill()
  }
  ctx.globalAlpha=1;
- butterfly(ctx,193+104*Math.sin(t*.68)+22*Math.sin(t*3.44),181+58*Math.cos(t*1.41)+13*Math.sin(t*4),t,false);
+ butterfly(ctx,142+93*Math.sin(t*.68)+22*Math.sin(t*3.44),1082+68*Math.cos(t*1.41)+13*Math.sin(t*4),t,false);
  butterfly(ctx,844+88*Math.cos(.43*t)+28*Math.sin(1.77*t),1040+71*Math.cos(.83*t)+16*Math.cos(t*3.5),t+4,true);
- if(s.step>=10)butterfly(ctx,826+108*Math.cos(.45*t),245+80*Math.sin(t*1.11)+18*Math.sin(2.8*t),t*.83,true);
+ if(s.step>=10)butterfly(ctx,836+108*Math.cos(.45*t),1122+80*Math.sin(t*1.11)+18*Math.sin(2.8*t),t*.83,true);
  if(editing<0)for(const [index,dx,dy] of [[0,-33,-28],[4,-9,-43],[7,14,16],[8,54,-54]]){
   if(!s.loc[index])continue;
   const k=Math.max(0,Math.cos(1.13*t+index*2.6))**12;

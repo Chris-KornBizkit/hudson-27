@@ -1,0 +1,197 @@
+"use strict";
+// Positions are in the master painting. The playable foyer retains its own
+// 1024 × 1536 placement grid so every previous save has exactly the same anchors.
+const house={size:1254,left:431.5,top:639,scale:.384,focus:[628,883]};
+const areas=[
+ ['Foyer & Hall','Foyer',628,893,'가구를 하나씩 만들고 원하는 자리에 놓아 보세요.'],
+ ['Library & Salon','Library',248,910,'낡은 서가 사이에 독서 소파와 사다리를 들여놓을 곳이에요.'],
+ ['Kitchen & Dining','Kitchen',1006,911,'체크무늬 바닥을 따라 조리대에서 식탁까지 이어집니다.'],
+ ['Private Rooms','Bedrooms',302,685,'푸른 벽 너머로 침실과 아침 햇살이 드는 복도가 이어집니다.'],
+ ['Attic Workshop','Workshop',953,698,'목조 들보 아래에 재봉기와 목공 선반을 놓을 자리예요.'],
+ ['Glasshouse','Glasshouse',970,407,'유리 천장 아래에서 씨앗을 틔우고 화단을 키웁니다.'],
+ ['Riverside Garden','Garden',629,124,'분수를 따라 강변 전망 데크와 장미 퍼걸러가 이어집니다.'],
+ ['Pool & Bathhouse','Pool',1160,528,'타일 수영장 옆으로 사우나와 휴식 공간이 이어집니다.'],
+ ['Arts & West Tower','West Tower',228,451,'닫힌 무대의 막 너머에서 연주회가 열릴 예정이에요.'],
+ ['Grand Hall & Roof','Grand Hall',617,492,'대계단에서 샹들리에가 빛나는 연회장과 옥상 정원으로 올라갑니다.']
+];
+const master=$('world'),pins=$('districts'),tour=$('tour'),manor=$('manor');
+const lockIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4" y="11" width="16" height="11" rx="3" fill="currentColor" stroke="none"/><path stroke="#343433" d="M12 15v4"/></svg>';
+const rangeFor=i=>'Ch. '+(i*10+1)+'–'+((i+1)*10);
+let zoom=1,worldScale=1,sf=1,baseX=0,baseY=0,viewX=0,viewY=0;
+let [centerX,centerY]=house.focus, region=0,manual=false,lastTour='',paintId=0,moveId=0;
+function fit(w,h){
+ const width=w*.94, height=h*.59;
+ const normal=Math.min(w*.705/393,h*.44/330);
+ const fitScale=Math.min(width,height)/house.size;
+ return {normal,min:fitScale/normal,x:w/2,y:h*.46}
+}
+function resetScene(){
+ stopMapMotion();manual=false;
+ [centerX,centerY]=house.focus;region=0;
+ zoom=editing>=0?1.34:1;overview=false;positionScene()
+}
+function stopMapMotion(){
+ cancelAnimationFrame(moveId);moveId=0
+}
+function glideTo(x,y,z,area){
+ stopMapMotion();
+ const start=[centerX,centerY,zoom],t0=performance.now();
+ region=area;manual=false;
+ const run=t=>{
+  const u=s.motion?clamp((t-t0)/360,0,1):1,k=u*u*(3-2*u);
+  centerX=start[0]+(x-start[0])*k;centerY=start[1]+(y-start[1])*k;zoom=start[2]+(z-start[2])*k;
+  positionScene();
+  if(u<1)moveId=requestAnimationFrame(run);else moveId=0
+ };
+ moveId=requestAnimationFrame(run)
+}
+function showEstate(open){
+ if(editing>=0)return;
+ if(!open){visitArea(0);return}
+ const {min}=fit(viewport.clientWidth,viewport.clientHeight);
+ overview=true;look=false;game.classList.remove('view');
+ glideTo(627,627,min,region);renderMap()
+}
+function visitArea(i){
+ if(!areas[i]||editing>=0)return;
+ closeDialog();overview=false;look=false;
+ setPage('map');
+ const [, ,x,y]=areas[i];const point=i?[x,y]:house.focus;
+ glideTo(point[0],point[1],i?1.12:1,i);
+ renderMap()
+}
+function exploreArea(i){
+ if(overview){
+  if(i===region)visitArea(i);else{region=i;positionScene()}
+ }else visitArea(i)
+}
+function positionScene(){
+ const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
+ const box=fit(w,h);
+ if(overview&&!moveId)zoom=box.min;
+ zoom=clamp(zoom,editing>=0?1:box.min,3.75);
+ worldScale=zoom*box.normal;
+ const edgeX=Math.min(627,box.x/worldScale), edgeY=Math.min(627,h*.257/worldScale);
+ const drift=clamp((zoom-box.min)*2.3,0,1)*(627-edgeY);
+ centerY=clamp(centerY,627-drift,627+drift)
+ centerX=clamp(centerX,edgeX,1254-edgeX);
+ if(editing>=0){
+  centerX=clamp(centerX,454,805);
+  centerY=clamp(centerY,714,1065)
+ }
+ viewX=box.x-centerX*worldScale;viewY=box.y-centerY*worldScale;
+ baseX=viewX+house.left*worldScale;baseY=viewY+house.top*worldScale;sf=worldScale*house.scale;
+ master.style.transform='translate3d('+viewX+'px,'+viewY+'px,0) scale('+worldScale+')';
+ const focus=zoom<.73&&!overview&&editing<0;
+ const side=overview||focus;
+ const spotSize=clamp(w*.12,44,63)/sf;
+ $('buildSpot').style.setProperty('--hit',spotSize+'px');
+ if(manual&&!overview&&editing<0&&!moveId&&!side){
+  let next=region,dist=Infinity;
+  for(let i=0;i<areas.length;i++){
+   const a=areas[i],d=(a[2]-centerX)**2+((a[3]-centerY)*1.17)**2;
+   if(d<dist){dist=d;next=i}
+  }
+  region=next
+ }
+ const touring=editing<0&&(overview||focus||region!==0);
+ manor.classList.toggle('touring',touring);manor.classList.toggle('atlas',overview);
+ manor.classList.toggle('smallScale',side);
+ manor.classList.toggle('placing',editing>=0);
+ if(!look&&editing<0)paintPins(w,h,side);
+ if(touring)updateTour();
+ const show=!(overview||side||baseX>w||baseX+sf*1024<0||baseY+sf*1350<0||baseY+sf*180>h);
+ if(show!==showFoyerFX){showFoyerFX=show;weather()}
+}
+let showFoyerFX=true;
+function paintSoon(){
+ if(!paintId)paintId=requestAnimationFrame(()=>{paintId=0;positionScene()})
+}
+function magnify(target,cx,cy,dx=0,dy=0){
+ const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
+ stopMapMotion();manual=true;
+ const b=fit(w,h),n=clamp(target,editing>=0?1:b.min,3.75);
+ const prev=b.normal*zoom,next=b.normal*n;
+ cx??=b.x;cy??=b.y;
+ centerX+=(cx-dx-b.x)/prev-(cx-b.x)/next;
+ centerY+=(cy-dy-b.y)/prev-(cy-b.y)/next;
+ zoom=n;
+ if(overview&&zoom>b.min+.002){overview=false;renderMap()}
+ paintSoon()
+}
+
+
+// The pins live in screen space, keeping touch targets usable at every scale.
+function setupEstate(){
+ pins.innerHTML=areas.map(([title,short],i)=>
+  '<button class="areaPin" data-area="'+i+'" aria-label="'+title+' · '+rangeFor(i)+'"><span>'+(i?lockIcon:svg('check'))+'<b>'+String(i+1).padStart(2,'0')+'</b><em>'+short+'</em></span></button>'
+ ).join('');
+ pins.addEventListener('click',e=>{
+  const button=e.target.closest('[data-area]');
+  if(button&&e.detail===0)exploreArea(Number(button.dataset.area))
+ })
+}
+function paintPins(w,h,compact){
+ const homeView=!overview&&!compact&&region===0&&zoom<1.3;
+ for(let i=0;i<areas.length;i++){
+  const pin=pins.children[i],a=areas[i];
+  let x=viewX+a[2]*worldScale, y=viewY+a[3]*worldScale;
+  const edge=homeView&&(i===1||i===2)&&(x<45||x>w-45);
+  if(edge){x=i===1?27:w-27;y=h*.49}
+  const visible=overview||edge||(
+   x>18&&x<w-18&&y>Math.min(115,h*.18)&&y<h*.75&&
+   (compact||region!==i)&&(compact||!homeView||i===1||i===2)&&
+   (compact||x>55&&x<w-55)
+  );
+  pin.hidden=!visible;
+  if(!visible)continue;
+  const cls='areaPin'+(edge?' edge '+(i===1?'west':'east'):'')+(i===region?' target':'')+(i===0?' activeRoom':'');
+  if(pin.className!==cls)pin.className=cls;
+  pin.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)'
+ }
+}
+function updateTour(){
+ const stamp=[region,overview,chapter(),s.pending].join(':');
+ if(lastTour===stamp)return;
+ lastTour=stamp;
+ const a=areas[region],prev=(region+areas.length-1)%areas.length,next=(region+1)%areas.length;
+ tour.innerHTML='<div class="location">'+(overview?'Estate &nbsp; · &nbsp; '+chapter()+' / 100':'Staff Quarters &nbsp; · &nbsp; '+String(region+1).padStart(2,'0')+' / 10')+'</div>'+
+ '<section class="wood areaCard"><div class="tourHead">'+btn('zone:'+prev,svg('left'),'round','Previous area')+
+ '<div><small>'+(region?lockIcon+' Preview':'<i></i> '+chapter()+'/10 complete')+' &nbsp; · &nbsp; '+rangeFor(region)+'</small><h2>'+a[0]+'</h2></div>'+
+ btn('zone:'+next,svg('right'),'round','Next area')+'</div><p>'+a[4]+'</p>'+
+ '<div class="tourButtons">'+btn('areaIndex','Chapters','soft')+
+ (overview&&region?btn('visit:'+region,'Explore','gold'):'')+btn('visit:0','Foyer','mainBtn')+'</div></section>'
+}
+function chapterIndex(){
+ const rows=areas.map(([name],i)=>{
+  const items=milestones[i].map((text,k)=>{
+   const index=i*10+k,part=index<chapter()?'built':index===chapter()&&index<10?'current':'';
+   return '<li class="'+part+'"><span>'+String(index+1).padStart(2,'0')+'</span><b>'+text+'</b>'+(part==='built'?svg('check'):part==='current'?'Now':'')+'</li>'
+  }).join('');
+  return '<details '+(region===i?'open':'')+'><summary><small>'+rangeFor(i)+'</small><b>'+name+'</b>'+(i?lockIcon:chapter()+'/10')+'</summary>'+
+  '<ol>'+items+'</ol>'+btn('visit:'+i,i?'Explore Area':'View Foyer','soft')+'</details>'
+ }).join('');
+ popup('Estate Chapters','<div id="chapters">'+btn('panorama','<span>Estate Preview '+svg('zoom')+'</span>','vision')+
+ '<p>현재 현관 1–10장을 플레이할 수 있어요. 이후 구역에서는 앞으로 만들 가구와 시설을 미리 볼 수 있습니다.</p>'+rows+'</div>'+actions(btn('close','Back to Map','mainBtn')));
+ const current=inner.querySelector('details[open]');
+ if(region)inner.querySelector('.dialogbody').scrollTop=current.offsetTop-inner.querySelector('.dialogbody').offsetTop
+}
+function panorama(){
+ popup('Estate Preview','<div class="panorama" tabindex="0" aria-label="Completed estate"><div></div></div><p>완공 예상도입니다. 그림을 밀어 부지를 둘러보세요.</p>'+actions(btn('areaIndex','Chapters','soft'),btn('close','Map','mainBtn')));
+ const box=inner.querySelector('.panorama');
+ box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+}
+
+// Planned furnishings, in order from the original Hudson Row chapter plan.
+const milestones=[
+ ["두 단 현관장","참나무 우편함","인출식 신발 선반","접이식 옷걸이판","격자 우산꽂이","창가 벤치","가족 일정판","쌍여닫이 중문","곡선 난간","홀 바닥 러너"],
+ ["구부린 잡지꽂이","회전 사전대","낮은 독서 소파","덮개식 필기 책상","불티막이 철망","긴 팔 독서등","벨트식 턴테이블","호두나무 스피커","미닫이 도서 사다리","이동식 서가 벽"],
+ ["접이식 빵 도마","매일 쓰는 찬장","무쇠 조리 화구","채소 손질대","서랍식 냉장고","구리 차 주전자","보온 배식창","양면 주방 섬","확장형 가족 식탁","계단 밑 식기장"],
+ ["이중 차광막","벽걸이 세면대","침구 보관함","서랍형 침대","방음 덧창","발 달린 욕조","손잡이 빨래 슈트","양면 칸막이 옷장","접이식 게스트 베드","접이식 다락 계단"],
+ ["바늘 정리함","길이 조절 재단대","기울임 제도판","발판 재봉기","회전 공구 벽","회전식 도장대","평면도 보관대","회전 목공 선반","완충 운반 카트","다락 화물 승강기"],
+ ["씨앗 발아장","파종 선반","주방 허브 정원","안개 분무대","사막 유리 정원","저수 벤치","통풍 천창","덩굴 아치","이동식 과수 화단","둥근 유리 지붕"],
+ ["둥근 디딤길","낮은 새 목욕대","강변 꽃 담장","석조 분수대","야외 보드 코트","돌출 전망 데크","장미 퍼걸러","정원 지름문","빗물 개울","하부 테라스 계단"],
+ ["환기 수납 벽","전신 세정 부스","자동 여과기","계단형 물놀이장","온열 수건장","건식 한증막","개인 연습 레인","허드슨 수중 벽화","온돌 휴식 평상","서탑 유리 승강기"],
+ ["테이블 메트로놈","북향 이젤","서랍형 작품 진열함","반원형 하프","실내악 단상","핀 스폿 장치","월넛 그랜드 피아노","양면 무대 장막","나선 초상 갤러리","공중 회랑"],
+ ["조각 난간벽","대형 참나무 정문","층층 벽돌 박공","구리 지붕 배수로","계단 샹들리에","석고 열주 아치","허드슨 옥상 정원","녹청 전망탑","이동식 연회 뷔페","27번지 준공 문장"]
+];

@@ -58,6 +58,7 @@ function valid(s){
  makers.every((_,i)=>s.board.filter(n=>n===100+i).length===1)&&arr(s.cool,5,n=>int(n))&&arr(s.used,5,n=>int(n,BURST))&&
  int(s.capacity,12)&&s.capacity>=4&&Array.isArray(s.bag)&&s.bag.length<=s.capacity&&s.bag.every(part)&&
  Array.isArray(s.seen)&&s.seen.every(part)&&arr(s.loc,Math.floor(s.step/2),p=>arr(p,2,v=>int(v,1600)))&&
+ (s.turns===undefined||arr(s.turns,10,(v,i)=>int(v,[0,2,4,5].includes(i)?3:1)))&&
  arr(s.decor,4,n=>int(n,1))&&typeof s.muted==='boolean'&&typeof s.motion==='boolean';
 }
 let saveError="",s=fresh();

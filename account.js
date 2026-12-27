@@ -43,7 +43,7 @@ const accounts=(()=>{
   return '연결이 지연되고 있어요. 인터넷 연결을 확인해 주세요.'
  }
  function gate(label,body,mode='busy'){
-  game.inert=true;closeDialog();
+  game.inert=true;closeDialog();entry.dataset.state=mode;arrival.gate();
   if(!entry.open)entry.showModal();
   $('welcome').textContent=label;$('welcomeMsg').textContent=body;
   signin.hidden=mode==='busy';signin.disabled=busy||mode==='busy';guest.disabled=busy;
@@ -54,7 +54,7 @@ const accounts=(()=>{
  entry.addEventListener('cancel',e=>e.preventDefault());
  function showLogin(text){
   const local=read(guestKey);
-  gate('Play Anywhere',text||(local?'처음 연결할 때는 웹 게스트와 계정 중 더 많이 진행한 기록으로 시작해요. 계정 기록을 바꾸기 전에는 사본을 남겨요.':'Google 계정에 자동 저장해요. 같은 계정으로 로그인하면 휴대폰과 PC에서 이어서 할 수 있어요.'),'login')
+  gate('Play Anywhere',text||(local?'처음 연결할 때는 웹 게스트와 계정 중 더 많이 진행한 기록으로 시작해요. 계정 기록을 바꾸기 전에는 사본을 남겨요.':'Google 계정으로 로그인하면 휴대폰과 PC에서 이어서 플레이할 수 있어요.'),'login')
  }
  function detach(){
   epoch++;clearTimeout(sendTimer);clearTimeout(backoffTimer);watchStop?.();watchStop=null;session=null;history=[];
@@ -68,8 +68,8 @@ const accounts=(()=>{
  }
  function start(uid,record){
   session={uid,record,sending:false,started:0};started=true;put(key(uid),JSON.stringify(record));put(modeKey,uid?'google':'guest');
-  if(entry.open)entry.close();game.inert=false;
-  replaceBoard(record,true);introduction();note(uid?'계정에 저장됐어요.':'이 브라우저에만 저장합니다.')
+  if(entry.open)entry.close();
+  replaceBoard(record,true);arrival.start();note(uid?'계정에 저장됐어요.':'이 브라우저에만 저장합니다.')
  }
  function freshRecord(x){return {raw:JSON.stringify(x),revision:0,dirty:false}}
  function useGuest(){

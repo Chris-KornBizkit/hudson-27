@@ -20,10 +20,11 @@ const propFrames=[
  [402,396,224],
  [619,397,190]
 ];
-const atlas={parts:[1536,1024,6,4],tools:[1448,1086,4,3],nails:[1536,1024,3,2],props:[810,608],furniture:[1261,1247],cast:[1536,1024]};
+const atlas={parts:[1536,1024,6,4],tools:[1448,1086,4,3],nails:[1536,1024,3,2],props:[810,608],furniture:[1261,1247],reverse:[1254,1254],cast:[1536,1024]};
 function rect(a,i){
  if(a==="props"){const [x,y,size]=propFrames[i];return [x,y,size,size]}
  if(a==='furniture')return furnitureRects[i];
+ if(a==='reverse')return [[57,64,525,532],[669,42,529,537],[220,639,217,579],[632,663,606,547]][i];
  if(a==='cast')return [[149,45,236,236],[454,0,243,243],[768,38,238,238],[1110,0,231,231]][i];
  let [w,h,c,r]=atlas[a],x=i%c,y=Math.floor(i/c);
  let xs=a==='parts'?[0,265,521,768,1029,1266,1536]:a==='tools'?[0,380,741,1071,1448]:[0,512,1024,1536];
@@ -59,6 +60,7 @@ const vectors={
  hide:'<path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/>',
  sell:'<path d="M2 3h10l10 10-9 9L2 11Z"/><circle cx="7" cy="8" r="1.3"/>',
  left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+ turn:'<path d="M20 11a8.5 8.5 0 1 0-2.4 7M20 4v7h-7"/>',
  spark:'<path d="M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor"/>'};
 const svg=(id)=>'<svg aria-hidden="true" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24">'+vectors[id]+'</svg>';
 function btn(action,txt,cls='',label=''){

@@ -47,25 +47,24 @@ function showCompletion(i){
  (i===9?'<h3 class="center">Staff Quarters · 10 / 100</h3><p class="center">첫 구역을 완성했어요. 가구 배치와 자유 머지는 계속 즐길 수 있습니다.</p>':'')+
  actions(btn('admire','View Foyer','soft'),btn('chapterTalk:'+(i+1),i===9?'Finale':'Start Ch. '+(i+2),'mainBtn')))
 }
-function mapState(){return [s.step,s.pending,editing,overview,look,s.motion,desktop(),ready(),s.decor.join(),s.loc.join()].join('|')}
+function mapState(){return [s.step,s.pending,editing,overview,look,s.motion,desktop(),ready(),s.decor.join(),s.loc.join(),s.turns?.join()].join('|')}
 function renderMap(){
  renderMap.last=mapState();
  const c=chapter(),j=job(),done=complete();
  $('mapStats').innerHTML=(desktop()?'':stats())+btn('settings',svg('gear'),'round','Settings');
  $('manorNav').innerHTML=editing<0?btn('estate',sprite('tools',11)+(overview?'Foyer':'Estate'))+btn('shop',sprite('furniture',10)+'Decor')+btn('album',journalIcon()+'Journal'):'';
  $('lens').innerHTML=btn('look',svg(look?'back':'hide'),'round',look?'Back':'Hide Controls')+btn('plus',svg('plus'),'round','Zoom In')+btn('minus',svg('minus'),'round','Zoom Out');
- $('areaLabel').innerHTML=btn('home','Quarters · '+c+'/10','gold');
  let card='';
  if(editing>=0){
- card='<div class="placehelp">가구를 끌거나 놓을 곳을 누르세요. 벽과 바닥에 맞춰 움직여요.</div><div class="editbar">'+btn('cancel','Cancel','soft')+sprite('furniture',editing)+btn('resetPos','Reset','soft')+btn('place',s.loc[editing]?'Save':'Place','mainBtn')+'</div>'
- }else if(overview){
- card='<div class="buildrow" style="border:0;margin:0;padding:0">'+sprite('tools',11)+'<div><b>Staff Quarters</b><small>Foyer &amp; Hall · '+c+'/10</small></div>'+btn('home','Foyer','mainBtn')+'</div>'
+ const help=editing===7?'Rotate를 누르면 창문과 문이 자리를 바꿔요.':isWall(editing)?'Rotate로 벽을 바꾸고 끌어서 조절하세요.':'끌어서 옮기고 Rotate로 방향을 맞추세요.';
+ card='<div class="placehelp"><span>'+help+'</span><span id="turnCount" aria-live="polite">'+turnLabel()+'</span></div><div class="editbar">'+
+ btn('cancel','Cancel','soft')+btn('rotate',svg('turn')+'Rotate','turnBtn','Rotate')+btn('resetPos','Reset','soft')+btn('place',s.loc[editing]?'Save':'Place','mainBtn')+'</div>'
  }else{
  const say=done?'현관에 필요한 열 가지 가구가 다 모였어요. 가구를 옮기거나 장식을 더해 보세요.':s.pending?'조립이 끝났어요. 이제 자리를 잡아 볼까요?':s.step%2?'소품이 완성됐어요. 이제 가구를 만들 부품을 모아 주세요.':j[5];
  card=talk(done?0:j[4],say)+'<div class="buildrow">'+(done?sprite('tools',11):sprite(s.step%2?'furniture':'props',c))+'<div><small>'+(done?'10 of 10 Installed':'Ch. '+(c+1)+' · '+(s.pending?'Placement':s.step%2?'Furniture':'Accessory'))+'</small><b>'+(done?'Foyer & Hall':j[s.step%2])+'</b></div>'+
  btn(done?'work':'task',done?'Free Play':s.pending?'Place':ready()?(s.step%2?'Build':'Craft'):desktop()?'Recipe':'Merge','mainBtn')+'</div>'
  }
- $('mapTask').innerHTML='<div class="location">'+(editing>=0?jobs[editing][1]:overview?'Hudson River · New York':'Staff Quarters &nbsp; · &nbsp; Foyer '+c+'/10')+'</div><div class="mapcard wood">'+card+'</div>';
+ $('mapTask').innerHTML='<div class="location">'+(editing>=0?jobs[editing][1]:'Staff Quarters &nbsp; · &nbsp; Foyer '+c+'/10')+'</div><div class="mapcard wood">'+card+'</div>';
  renderObjects();positionScene();weather()
 }
 function renderTop(){
@@ -212,7 +211,7 @@ function settings(){
  accounts.settingsRow()+
  ambience.rows()+
  line('sound',sprite('tools',9),'Sound FX','합성 및 설치 소리',s.muted?'Off':'On')+
- line('motion',sprite('furniture',10),'Animation','현관과 머지 애니메이션',s.motion?'On':'Off')+
+ line('motion',sprite('furniture',10),'Animation','오프닝, 현관과 머지 애니메이션',s.motion?'On':'Off')+
  line('help',journalIcon(),'How to Play','합성, 물건 보관, 배치','View')+
  '<h3>Game Saves</h3><p>'+(saveError||'Google 로그인 시 계정에 자동 저장합니다. 파일 백업은 따로 보관할 수 있어요.')+'</p>'+
  actions(btn('export','Export','soft'),btn('import','Import','soft'))+
@@ -235,6 +234,7 @@ function help(){
  [piece(200),'Crates & Cobwebs','바로 옆이나 대각선 칸에서 합치세요. 숨은 물건이 나타나요. 거미줄에는 같은 물건을 직접 합쳐 보세요.'],
  [piece(202),'Board Space','에너지 병과 보물은 눌러서 받으세요. 남는 재료는 선택해 보관하거나 팔 수 있어요.'],
  [sprite('props',0),'Craft & Build','위쪽 작업에 필요한 것만 모아요. 부품 그림을 누르면 합성 순서가 보여요. 초록 버튼을 누르면 재료를 사용해요.'],
+ [sprite('tools',11),'Explore the Estate','현관에서 옆으로 밀어 다른 방을 보세요. 두 손가락으로 확대하거나 축소할 수 있어요. Estate에서 100장의 계획을 보고 Foyer로 돌아옵니다.'],
  [sprite('tools',11),'Decorate the Foyer','완성한 가구를 끌어 놓고 설치하세요. Journal에서 다시 옮길 수 있어요. 현관은 핀치나 휠로 확대합니다.']
  ].map((a,i)=>line(i===1?'chain:41':'work',...a,'')).join('')+actions(btn('work','Board','mainBtn')))
 }
@@ -334,11 +334,16 @@ function act(action){
  case 'admire':goHome(true);break;
  case 'work':goWork();break;
  case 'estate':showEstate(!overview);break;
- case 'look':look=!look;setPage('map');resetScene();renderMap();break;
+ case 'areaIndex':chapterIndex();break;
+ case 'panorama':panorama();break;
+ case 'zone':if(overview){region=n;positionScene()}else visitArea(n);break;
+ case 'visit':visitArea(n);break;
+ case 'look':look=!look;setPage('map');renderMap();break;
  case 'plus':magnify(zoom*1.34);break;
- case 'minus':if(zoom===1&&!overview&&editing<0)showEstate(true);else magnify(zoom/1.34);break;
+ case 'minus':magnify(zoom/1.34);break;
  case 'edit':beginPlace(n);break;
- case 'resetPos':draft=plan[editing].slice(0,2);renderObjects();break;
+ case 'rotate':rotateDraft();break;
+ case 'resetPos':restorePose();break;
  case 'cancel':cancelPlace();break;
  case 'place':applyPlace();break;
  case 'shop':shop();break;
