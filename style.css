@@ -490,6 +490,8 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .sheet.atelierkit{background-image:url("assets/atelierkit.webp")}
 .sheet.canopy{background-image:url("assets/canopy.webp")}
 .sheet.canopykit{background-image:url("assets/canopykit.webp")}
+.sheet.grove{background-image:url("assets/grove.webp")}
+.sheet.grovekit{background-image:url("assets/grovekit.webp")}
 
 #wings{position:absolute;inset:0;pointer-events:none}
 #wings .spot{width:var(--libraryHit,56px);z-index:3800}

@@ -20,7 +20,7 @@ const propFrames=[
  [402,396,224],
  [619,397,190]
 ];
-const chaptersArt=["pantry","suite","atelier","canopy"];
+const chaptersArt=["pantry","suite","atelier","canopy","grove"];
 const atlas={salon:[1254,1254],bindery:[1254,1254],parts:[1536,1024,6,4],tools:[1448,1086,4,3],nails:[1536,1024,3,2],props:[810,608],furniture:[1261,1247],reverse:[1254,1254],cast:[1536,1024]};
 for(const key of chaptersArt){
  atlas[key]=[1254,1254,4];atlas[key+'kit']=[1254,1254,6]

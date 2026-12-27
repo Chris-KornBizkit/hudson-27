@@ -9,7 +9,7 @@ const areas=[
   ['Private Rooms','Bedrooms',302,670,'푸른 벽 너머로 침실과 아침 햇살이 드는 복도가 이어집니다.'],
   ['Attic Workshop','Workshop',949,678,'목조 들보 아래에 재봉기와 목공 선반을 놓을 자리예요.'],
   ['Glasshouse','Glasshouse',969,409,'유리 천장 아래에서 씨앗을 틔우고 화단을 키웁니다.'],
- ['Riverside Garden','Garden',629,124,'분수를 따라 강변 전망 데크와 장미 퍼걸러가 이어집니다.'],
+  ['Riverside Garden','Garden',629,124,'분수를 따라 강변 전망 데크와 장미 퍼걸러가 이어집니다.'],
  ['Pool & Bathhouse','Pool',1160,528,'타일 수영장 옆으로 사우나와 휴식 공간이 이어집니다.'],
  ['Arts & West Tower','West Tower',228,451,'닫힌 무대의 막 너머에서 연주회가 열릴 예정이에요.'],
  ['Grand Hall & Roof','Grand Hall',617,492,'대계단에서 샹들리에가 빛나는 연회장과 옥상 정원으로 올라갑니다.']
@@ -29,7 +29,8 @@ function resetScene(area=workArea()){
  stopMapMotion();manual=false;
  [centerX,centerY]=area?area===1?[250,895]:areas[area].slice(2,4):house.focus;region=area;
  zoom=editing>=20?Math.max(roomData(editing)[0][2],1.53):editing>=0?1.34:area>=2?newWings[area-2][0][2]:area?1.16:1;
- if(editing>=20&&draft)[centerX,centerY]=draft;overview=false;positionScene()
+ if(editing>=20&&draft)[centerX,centerY]=draft;
+ else if(area===6)[centerX,centerY]=gardenFocus();overview=false;positionScene()
 }
 function stopMapMotion(){
  cancelAnimationFrame(moveId);moveId=0
@@ -57,7 +58,7 @@ function visitArea(i){
  if(!areas[i]||editing>=0)return;
  closeDialog();overview=false;look=false;
  setPage('map');
- const [, ,x,y]=areas[i];const point=i?[x,y]:house.focus;
+ const [, ,x,y]=areas[i];const point=i===6?gardenFocus():i?[x,y]:house.focus;
  glideTo(point[0],point[1],newWings[i-2]?.[0][2]??(i?1.12:1),i);
  renderMap()
 }
