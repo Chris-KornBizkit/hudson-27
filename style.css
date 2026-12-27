@@ -484,6 +484,8 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .release{color:#fff0c4;letter-spacing:.04em;text-transform:none;font:600 10px/1.3 system-ui,sans-serif}.identity .release{margin-left:4px;font-size:1.12em}.crest .release{display:block;margin-top:5px}
 .sheet.pantry{background-image:url("assets/pantry.webp")}
 .sheet.pantrykit{background-image:url("assets/pantrykit.webp")}
+.sheet.suite{background-image:url("assets/suite.webp")}
+.sheet.suitekit{background-image:url("assets/suitekit.webp")}
 
 #wings{position:absolute;inset:0;pointer-events:none}
 #wings .spot{width:var(--libraryHit,56px);z-index:3800}
