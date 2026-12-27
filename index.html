@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#113b34">
 <title>27 Hudson Row</title>
-<link rel="stylesheet" href="style.css?v=4">
-<link rel="stylesheet" href="account.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="account.css?v=5">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="touch.png">
-<link rel="manifest" href="app.webmanifest?v=4">
+<link rel="manifest" href="app.webmanifest?v=5">
 <meta name="apple-mobile-web-app-title" content="27 Hudson Row">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -91,8 +91,37 @@
    <defs><linearGradient id="unrestored" x1="0" y1="0" x2="0" y2="1">
     <stop stop-color="#10202a" stop-opacity=".30"/><stop offset=".47" stop-color="#0b1c29" stop-opacity=".59"/><stop offset="1" stop-color="#0a1b27" stop-opacity=".50"/>
    </linearGradient></defs>
-   <path fill="url(#unrestored)" d="M0 0H1254V901L1177 918 1108 968 977 1040 824 954 824 805 629 720 432 805 432 954 291 1038 241 1017 144 953 47 895 0 905Z"/>
+   <path id="shade" fill-rule="evenodd" fill="url(#unrestored)" d="M0 0H1254V901L1177 918 1108 968 977 1040 824 954 824 805 629 720 432 805 432 954 291 1038 241 1017 144 953 47 895 0 905Z"/>
   </svg>
+ </div>
+ <div id="library" hidden>
+  <svg viewBox="0 0 1254 1254" class="libraryArt" aria-hidden="true">
+   <defs>
+    <radialGradient id="ember"><stop stop-color="#fff383"/><stop offset=".38" stop-color="#ff9326" stop-opacity=".84"/><stop offset="1" stop-color="#f06413" stop-opacity="0"/></radialGradient>
+    <pattern id="floorBoards" width="81" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)">
+     <path fill="#975731" d="M0 0H81V7H0Z"/><path stroke="#79411e" stroke-width=".7" d="M0 0H81M29 0V7"/><path stroke="#bf8051" stroke-width=".6" d="M0 6H81M15 2h34M35 4h42"/>
+    </pattern>
+    <linearGradient id="pile" x2=".9" y2="1"><stop stop-color="#541e28"/><stop offset=".5" stop-color="#a94d39"/><stop offset="1" stop-color="#752626"/></linearGradient>
+    <g id="medal" fill="none" stroke="#ecc486"><path d="M-10 0L0 -6 10 0 0 6Z"/><path d="M-6 0L0 -3 6 0 0 3Z" fill="#284c3b"/><circle r="1"/></g>
+   </defs>
+   <g id="stock"></g>
+   <path d="M326 940L371 917 410 938 402 957 357 983 319 971Z" fill="url(#floorBoards)"/>
+   <g transform="translate(282 949)">
+    <path d="M-105 -1L0 -55 105 -1 0 59Z" fill="#381a19" opacity=".6"/>
+    <path d="M-105 -4L0 -57 105 -4 0 56Z" fill="url(#pile)" stroke="#e2bc79" stroke-width="2"/>
+    <path d="M-97 -4L0 -53 97 -4 0 51Z" stroke="#fdde92" fill="none" stroke-width="2.2" stroke-dasharray="1.5 2.4"/>
+    <path d="M-87 -4L0 -48 87 -4 0 46Z" stroke="#c28e5d" stroke-width="2" fill="none"/>
+    <use href="#medal" transform="scale(4)"/><use href="#medal" x="-55"/><use href="#medal" x="55"/><use href="#medal" y="-33"/><use href="#medal" y="32"/>
+   </g>
+   <g class="fireGlow"><circle fill="url(#ember)" r="34" cx="176" cy="895"/><ellipse cx="189" cy="923" rx="35" ry="11" fill="url(#ember)" opacity=".48"/></g>
+   <g transform="translate(177 902)">
+    <path class="flame" fill="#fc8b20" d="M-10 0Q-12 -4 -8 -13Q-4 -7 -3 -17L1 -27Q10 -16 6 -11L11 -16Q14 -4 7 -2Z"/>
+    <path class="flame tip" fill="#fff29a" d="M-7 0Q-2 -6 -4 -9L2 -5 4 -18Q10 -8 5 -3Z"/>
+   </g>
+   <g class="doorway" fill="url(#gleam)"><ellipse cx="410" cy="894" rx="18" ry="46"/><ellipse cx="419" cy="935" rx="23" ry="9"/></g>
+  </svg>
+  <div id="salonItems"></div>
+  <div class="stringLights" aria-hidden="true"><i style="top:0px;animation-delay:-0s"></i><i style="top:5px;animation-delay:-0.31s"></i><i style="top:9px;animation-delay:-0.62s"></i><i style="top:13px;animation-delay:-0.9299999999999999s"></i><i style="top:16px;animation-delay:-1.24s"></i><i style="top:17px;animation-delay:-1.55s"></i><i style="top:18px;animation-delay:-1.8599999999999999s"></i><i style="top:17px;animation-delay:-2.17s"></i><i style="top:16px;animation-delay:-2.48s"></i><i style="top:13px;animation-delay:-2.79s"></i><i style="top:9px;animation-delay:-3.1s"></i><i style="top:5px;animation-delay:-3.41s"></i><i style="top:0px;animation-delay:-3.7199999999999998s"></i></div>
  </div>
  <div id="foyer"><div id="objects"></div><div class="lamp a"></div><div class="lamp b"></div><div class="lamp c"></div><div id="buildSpot"></div></div>
  </div><div id="districts" aria-label="Estate areas"></div></div>
@@ -106,6 +135,7 @@
  <div class="boardWrap">
  <div id="head"></div>
  <div id="orders"></div>
+ <div id="stations" hidden aria-label="Library Workshop"></div>
  <div id="desk"><div id="grid" role="group" aria-label="Merge Board"></div></div>
  <div id="inspector"></div>
  <div id="belt"></div>
@@ -126,14 +156,15 @@
  <button id="guest">Play as Guest</button>
  <p class="fine">진행 기록은 달시계 우편국과 별도로 저장돼요.</p>
  </div></div></dialog>
-<script src="engine.js?v=4"></script>
-<script src="art.js?v=4"></script>
-<script src="estate.js?v=4"></script>
-<script src="garden.js?v=4"></script>
-<script src="life.js?v=4"></script>
-<script src="story.js?v=4"></script>
-<script src="arrival.js?v=4"></script>
-<script src="ui.js?v=4"></script>
-<script src="account.js?v=4"></script>
+<script src="engine.js?v=5"></script>
+<script src="art.js?v=5"></script>
+<script src="estate.js?v=5"></script>
+<script src="salon.js?v=5"></script>
+<script src="garden.js?v=5"></script>
+<script src="life.js?v=5"></script>
+<script src="story.js?v=5"></script>
+<script src="arrival.js?v=5"></script>
+<script src="ui.js?v=5"></script>
+<script src="account.js?v=5"></script>
 </body>
 </html>

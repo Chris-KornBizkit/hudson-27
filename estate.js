@@ -4,7 +4,7 @@
 const house={size:1254,left:431.5,top:639,scale:.384,focus:[628,883]};
 const areas=[
  ['Foyer & Hall','Foyer',628,893,'가구를 하나씩 만들고 원하는 자리에 놓아 보세요.'],
- ['Library & Salon','Library',248,910,'낡은 서가 사이에 독서 소파와 사다리를 들여놓을 곳이에요.'],
+ ['Library & Salon','Library',248,910,'독서 소파와 사다리를 들이고 이웃들과 레코드 감상회를 여는 곳이에요.'],
  ['Kitchen & Dining','Kitchen',1006,911,'체크무늬 바닥을 따라 조리대에서 식탁까지 이어집니다.'],
  ['Private Rooms','Bedrooms',302,685,'푸른 벽 너머로 침실과 아침 햇살이 드는 복도가 이어집니다.'],
  ['Attic Workshop','Workshop',953,698,'목조 들보 아래에 재봉기와 목공 선반을 놓을 자리예요.'],
@@ -25,10 +25,10 @@ function fit(w,h){
  const fitScale=Math.min(width,height)/house.size;
  return {normal,min:fitScale/normal,x:w/2,y:h*.46}
 }
-function resetScene(){
+function resetScene(area=workArea()){
  stopMapMotion();manual=false;
- [centerX,centerY]=house.focus;region=0;
- zoom=editing>=0?1.34:1;overview=false;positionScene()
+ [centerX,centerY]=area?[250,895]:house.focus;region=area;
+ zoom=editing>=0?1.34:area?1.16:1;overview=false;positionScene()
 }
 function stopMapMotion(){
  cancelAnimationFrame(moveId);moveId=0
@@ -47,7 +47,7 @@ function glideTo(x,y,z,area){
 }
 function showEstate(open){
  if(editing>=0)return;
- if(!open){visitArea(0);return}
+ if(!open){visitArea(workArea());return}
  const {min}=fit(viewport.clientWidth,viewport.clientHeight);
  overview=true;look=false;game.classList.remove('view');
  glideTo(627,627,min,region);renderMap()
@@ -76,7 +76,7 @@ function positionScene(){
  centerY=clamp(centerY,627-drift,627+drift)
  centerX=clamp(centerX,edgeX,1254-edgeX);
  if(editing>=0){
-  centerX=clamp(centerX,454,805);
+  centerX=editing>=10?clamp(centerX,99,415):clamp(centerX,454,805);
   centerY=clamp(centerY,714,1065)
  }
  viewX=box.x-centerX*worldScale;viewY=box.y-centerY*worldScale;
@@ -85,6 +85,7 @@ function positionScene(){
  const focus=zoom<.73&&!overview&&editing<0;
  const side=overview||focus;
  const spotSize=clamp(w*.12,44,63)/sf;
+ library.style.setProperty('--libraryHit',spotSize*house.scale+'px');
  $('buildSpot').style.setProperty('--hit',spotSize+'px');
  if(manual&&!overview&&editing<0&&!moveId&&!side){
   let next=region,dist=Infinity;
@@ -94,13 +95,14 @@ function positionScene(){
   }
   region=next
  }
- const touring=editing<0&&(overview||focus||region!==0);
+ const touring=editing<0&&(overview||focus||region!==workArea());
  manor.classList.toggle('touring',touring);manor.classList.toggle('atlas',overview);
  manor.classList.toggle('smallScale',side);
  manor.classList.toggle('placing',editing>=0);
  if(!look&&editing<0)paintPins(w,h,side);
  if(touring)updateTour();
  const show=!(overview||side||baseX>w||baseX+sf*1024<0||baseY+sf*1350<0||baseY+sf*180>h);
+ library.classList.toggle('paused',!s.motion||overview||document.hidden||game.inert||dialog.open||viewX+432*worldScale<0||viewY+1040*worldScale<0);
  if(show!==showFoyerFX){showFoyerFX=show;weather()}
 }
 let showFoyerFX=true;
@@ -136,7 +138,11 @@ function paintPins(w,h,compact){
  for(let i=0;i<areas.length;i++){
   const pin=pins.children[i],a=areas[i];
   let x=viewX+a[2]*worldScale, y=viewY+a[3]*worldScale;
-  const edge=homeView&&(i===1||i===2)&&(x<45||x>w-45);
+  if(i===1&&pin.dataset.open!==String(hasLibrary())){
+   pin.dataset.open=String(hasLibrary());
+   pin.querySelector('svg').outerHTML=hasLibrary()?svg('check'):lockIcon
+  }
+  const edge=(homeView&&(i===1||i===2)||!overview&&!compact&&region===1&&i===0&&zoom<1.42)&&(x<45||x>w-45);
   if(edge){x=i===1?27:w-27;y=h*.49}
   const visible=overview||edge||(
    x>18&&x<w-18&&y>Math.min(115,h*.18)&&y<h*.75&&
@@ -154,25 +160,26 @@ function updateTour(){
  const stamp=[region,overview,chapter(),s.pending].join(':');
  if(lastTour===stamp)return;
  lastTour=stamp;
+ const built=Math.max(0,Math.min(10,chapter()-region*10)),playable=region===0||region===1&&hasLibrary();
  const a=areas[region],prev=(region+areas.length-1)%areas.length,next=(region+1)%areas.length;
  tour.innerHTML='<div class="location">'+(overview?'Estate &nbsp; · &nbsp; '+chapter()+' / 100':'Staff Quarters &nbsp; · &nbsp; '+String(region+1).padStart(2,'0')+' / 10')+'</div>'+
  '<section class="wood areaCard"><div class="tourHead">'+btn('zone:'+prev,svg('left'),'round','Previous area')+
- '<div><small>'+(region?lockIcon+' Preview':'<i></i> '+chapter()+'/10 complete')+' &nbsp; · &nbsp; '+rangeFor(region)+'</small><h2>'+a[0]+'</h2></div>'+
+ '<div><small>'+(!playable?lockIcon+' Preview':'<i></i> '+built+'/10 complete')+' &nbsp; · &nbsp; '+rangeFor(region)+'</small><h2>'+a[0]+'</h2></div>'+
  btn('zone:'+next,svg('right'),'round','Next area')+'</div><p>'+a[4]+'</p>'+
  '<div class="tourButtons">'+btn('areaIndex','Chapters','soft')+
- (overview&&region?btn('visit:'+region,'Explore','gold'):'')+btn('visit:0','Foyer','mainBtn')+'</div></section>'
+ (overview&&region!==workArea()?btn('visit:'+region,'Explore','gold'):'')+btn('visit:'+workArea(),hasLibrary()?'Library':'Foyer','mainBtn')+'</div></section>'
 }
 function chapterIndex(){
  const rows=areas.map(([name],i)=>{
   const items=milestones[i].map((text,k)=>{
-   const index=i*10+k,part=index<chapter()?'built':index===chapter()&&index<10?'current':'';
+   const index=i*10+k,part=index<chapter()?'built':index===chapter()&&index<jobs.length?'current':'';
    return '<li class="'+part+'"><span>'+String(index+1).padStart(2,'0')+'</span><b>'+text+'</b>'+(part==='built'?svg('check'):part==='current'?'Now':'')+'</li>'
   }).join('');
-  return '<details '+(region===i?'open':'')+'><summary><small>'+rangeFor(i)+'</small><b>'+name+'</b>'+(i?lockIcon:chapter()+'/10')+'</summary>'+
+  return '<details '+(region===i?'open':'')+'><summary><small>'+rangeFor(i)+'</small><b>'+name+'</b>'+(i>=2||i===1&&!hasLibrary()?lockIcon:Math.min(10,chapter()-10*i)+'/10')+'</summary>'+
   '<ol>'+items+'</ol>'+btn('visit:'+i,i?'Explore Area':'View Foyer','soft')+'</details>'
  }).join('');
  popup('Estate Chapters','<div id="chapters">'+btn('panorama','<span>Estate Preview '+svg('zoom')+'</span>','vision')+
- '<p>현재 현관 1–10장을 플레이할 수 있어요. 이후 구역에서는 앞으로 만들 가구와 시설을 미리 볼 수 있습니다.</p>'+rows+'</div>'+actions(btn('close','Back to Map','mainBtn')));
+ '<p>현관 1–10장과 서재·응접실 11–20장을 플레이할 수 있어요. 이후 구역에서는 앞으로 만들 가구와 시설을 미리 볼 수 있습니다.</p>'+rows+'</div>'+actions(btn('close','Back to Map','mainBtn')));
  const current=inner.querySelector('details[open]');
  if(region)inner.querySelector('.dialogbody').scrollTop=current.offsetTop-inner.querySelector('.dialogbody').offsetTop
 }

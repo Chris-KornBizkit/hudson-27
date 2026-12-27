@@ -5,6 +5,9 @@ const plan=[
  [302,688,240,0],[559,437,96,1],[698,528,248,1],[692,875,230,1],[480,844,376,0],
  [927,772,125,1],[118,784,91,0],[428,612,165,0],[334,910,112,0]
 ];
+// Keep foyer decoration IDs separate from the new chapter numbers.
+const decorPlan=plan.splice(10);
+plan.push(...libraryPlan);
 const visual=[0,1,2,3,4,5,6,7,8,9,10,11,15,13];
 let editing=-1,draft=null,overview=false,look=false,flash=-1;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -13,7 +16,7 @@ const desktop=()=>matchMedia("(min-width:900px) and (min-height:580px)").matches
 // Turns are relative to each original pose. Pre-rotation saves have no turns.
 const backs={0:0,2:1,4:2,5:3};
 const isWall=i=>[1,3,6,7].includes(i);
-const turnCount=i=>backs[i]===undefined?2:4;
+const turnCount=i=>(i>=10?rearArt:backs)[i]===undefined?2:4;
 let draftTurn=0;
 function facing(i){
  const turns=i===editing?draftTurn:s.turns?.[i]??0;
@@ -45,7 +48,8 @@ function previewPose(){
  const indicator=$('turnCount');
  if(indicator)indicator.textContent=turnLabel();
  const [x,y]=onPanel(editing,draft);
- const px=baseX+x*sf,py=baseY+y*sf;
+ const [ox,oy,scale]=surfaceFrame();
+ const px=ox+x*scale,py=oy+y*scale;
  if(px<25||px>viewport.clientWidth-25||py<90||py>viewport.clientHeight*.72)resetScene();
  renderObjects()
 }
@@ -54,6 +58,7 @@ function rotateDraft(){
  draftTurn=(draftTurn+1)%turnCount(editing);
  // A wall anchor changes walls. Floor pieces pivot about their own base.
  if(isWall(editing))draft=[1024-draft[0],draft[1]];
+ if(editing===18||editing===19)draft=clampLibrary(editing,...draft);
  previewPose()
 }
 function restorePose(){
@@ -61,14 +66,18 @@ function restorePose(){
  draft=plan[editing].slice(0,2);draftTurn=0;previewPose()
 }
 function furnish(i,xy,art=visual[i],extra=false){
- const [x,y]=extra?xy:onPanel(i,xy),w=plan[i][2],heading=extra?plan[i][3]:facing(i);
+ const item=i;
+ const decor=extra&&i>=10;
+ if(decor)i+=plan.length-10;
+ const spec=decor?xy:plan[i];
+ const [x,y]=extra?xy:onPanel(i,xy),w=spec[2],heading=extra?spec[3]:facing(i);
  const flip=heading%2,back=heading>=2;
  const z=i===9?1:i===7?2:isWall(i)?4:Math.round(y+w*.32);
  // Match the long edge to the floor / wall slope without tipping the verticals.
  const pitch=extra?0:(back?[-.06,0,-.13,0,0,-.105]:[-.13,-.19,-.17,-.18,0,-.12,-.26,-.25,0,.075])[i];
  const artStyle='transform:scaleX('+(flip?-1:1)+') skewY('+Math.atan(pitch)+'rad) scaleY('+(back?(i===0 ? .91 : i===5 ? .93 : .96):1)+')';
  const picture=back?sprite('reverse',backs[i]):sprite('furniture',art);
- const detailArt=!extra||i===12?detail(i):'';
+ const detailArt=!extra||item===12?detail(item):'';
  const ring=i===editing&&!isWall(i)?'<div class="turnBase" aria-hidden="true"><i style="transform:rotate('+(45+heading*90)+'deg)"></i></div>':'';
  return '<div class="obj '+(i===editing?'focus ':'')+(i===9?'floor ':'')+(extra?'plant ':'')+(flash===i?'installed':'')+'" data-object="'+i+'" style="width:'+w/10.24+'%;left:'+x/10.24+'%;top:'+y/15.36+'%;z-index:'+z+'">'+ring+
   '<div class="pose" style="'+artStyle+'">'+picture+detailArt+'</div></div>'
@@ -76,16 +85,17 @@ function furnish(i,xy,art=visual[i],extra=false){
 function renderObjects(){
  room.classList.toggle('doorWest',westDoor());
  let html='';
- s.loc.forEach((pos,i)=>{if(i!==editing)html+=furnish(i,pos)});
+ s.loc.forEach((pos,i)=>{if(i<10&&i!==editing)html+=furnish(i,pos)});
  if(s.step<2&&editing!==0)html+=furnish(0,[557,722],12,true);
  if(s.step<6&&editing!==2)html+=furnish(2,[204,838],13,true);
  if(s.step<10&&editing!==4)html+=furnish(4,[847,783],14,true);
- s.decor.forEach((v,k)=>{if(v)html+=furnish(k+10,plan[k+10],visual[k+10],true)});
- if(editing>=0)html+=furnish(editing,draft);
+ s.decor.forEach((v,k)=>{if(v)html+=furnish(k+10,decorPlan[k],visual[k+10],true)});
+ if(editing>=0&&editing<10)html+=furnish(editing,draft);
+ drawLibrary();
  $('objects').innerHTML=html;
  flash=-1;
  let spot="";
- if(!complete()&&editing<0&&!look){
+ if(!hasLibrary()&&editing<0&&!look){
  let i=chapter(),[x,y]=plan[i];
  spot=btn('task',ready()||s.pending?svg('check'):sprite('nails',5),'spot '+(ready()||s.pending?'ready':''),jobs[i][1]+' · Task').replace('<button','<button style="left:'+x/10.24+'%;top:'+y/15.36+'%"')
  }
@@ -95,8 +105,9 @@ function beginPlace(i){
  if(!s.loc[i]&&!(s.pending&&i===chapter()))return;
  closeDialog();overview=look=false;editing=i;draftTurn=s.turns?.[i]??0;draft=(s.loc[i]||plan[i]).slice(0,2);setPage('map');resetScene();renderMap()
 }
-function cancelPlace(){editing=-1;draft=null;resetScene();renderMap()}
+function cancelPlace(){editing=-1;draft=null;resetScene(region);renderMap()}
 function constrain(i,x,y){
+ if(i>=10)return clampLibrary(i,x,y);
  const [ox,oy]=plan[i];
  const right=facing(i)%2===1;
  if(isWall(i)){
@@ -136,8 +147,8 @@ function applyPlace(){
  if(adding){
  if(!install(...draft))return;
  }else s.loc[id]=draft.slice();
- if(draftTurn||s.turns){s.turns??=Array(10).fill(0);s.turns[id]=draftTurn}
- editing=-1;draft=null;flash=id;undo=null;selected=-1;save();resetScene();renderAll();
+ if(draftTurn||s.turns){s.turns??=Array(10).fill(0);if(id>=10&&s.turns.length===10)s.turns.push(...Array(10).fill(0));s.turns[id]=draftTurn}
+ editing=-1;draft=null;flash=id;undo=null;selected=-1;save();resetScene(roomOf(id));renderAll();
  const el=document.querySelector('[data-object="'+id+'"]');if(el)burst(el,22);
  chime('win');ambience.buzz('install');if(adding)showCompletion(id);else toast("배치가 저장됐어요.")
 }
@@ -159,7 +170,7 @@ viewport.addEventListener('pointerdown',e=>{
   tappedArea=Number(e.target.closest('[data-area]')?.dataset.area??-1);
   tappedSpot=!!e.target.closest('.spot');
   dragFurniture=editing>=0&&!!e.target.closest('.focus');
-  if(dragFurniture)dragOffset=[draft[0]-(p[0]-baseX)/sf,draft[1]-(p[1]-baseY)/sf]
+  if(dragFurniture){const [x,y,z]=surfaceFrame();dragOffset=[draft[0]-(p[0]-x)/z,draft[1]-(p[1]-y)/z]}
  }else{slid=true;dragFurniture=false}
  fingers.set(e.pointerId,p);touchBase=gesturePoint();viewport.setPointerCapture(e.pointerId)
 });
@@ -169,9 +180,9 @@ viewport.addEventListener('pointermove',e=>{
  if(!slid&&Math.hypot(p[0]-startPoint[0],p[1]-startPoint[1])<5)return;
  slid=true;const now=gesturePoint();
  if(dragFurniture&&editing>=0){
-  draft=constrain(editing,(p[0]-baseX)/sf+dragOffset[0],(p[1]-baseY)/sf+dragOffset[1]);
-  const el=$('objects').querySelector('.focus');
-  if(el){const [x,y]=onPanel(editing,draft);el.style.left=x/10.24+'%';el.style.top=y/15.36+'%'}
+  const [ox,oy,z]=surfaceFrame();draft=constrain(editing,(p[0]-ox)/z+dragOffset[0],(p[1]-oy)/z+dragOffset[1]);
+  const el=$(editing>=10?'salonItems':'objects').querySelector('.focus');
+  if(el){const [x,y]=onPanel(editing,draft);el.style.left=editing>=10?x+'px':x/10.24+'%';el.style.top=editing>=10?y+'px':y/15.36+'%'}
  }else{
   const ratio=touchBase.d&&now.d?now.d/touchBase.d:1;
   magnify(zoom*ratio,now.x,now.y,now.x-touchBase.x,now.y-touchBase.y)
@@ -184,7 +195,7 @@ for(const evt of ['pointerup','pointercancel','lostpointercapture'])viewport.add
  const tap=!slid&&evt==='pointerup'&&Math.hypot(x-startPoint[0],y-startPoint[1])<7;
  fingers.delete(e.pointerId);touchBase=gesturePoint();
  if(tap){
-  if(editing>=0&&!dragFurniture){const [dx,dy]=mounting(editing)||[0,0];draft=constrain(editing,(x-baseX)/sf-dx,(y-baseY)/sf-dy);renderObjects()}
+  if(editing>=0&&!dragFurniture){const [dx,dy]=mounting(editing)||[0,0];const [ox,oy,z]=surfaceFrame();draft=constrain(editing,(x-ox)/z-dx,(y-oy)/z-dy);renderObjects()}
   else if(!look&&editing<0){
    if(tappedArea>=0)exploreArea(tappedArea);
    else if(tappedSpot)doTask();
@@ -225,6 +236,7 @@ function weather(){
  const c=$('weather');
  c.hidden=!s.motion||!showFoyerFX||overview||document.hidden||!viewport.clientWidth||game.inert||dialog.open;
  room.classList.toggle('paused',c.hidden);
+ library.classList.toggle('paused',!s.motion||overview||document.hidden||!viewport.clientWidth||game.inert||dialog.open||viewX+432*worldScale<0||viewY+1040*worldScale<0);
  if(!c.hidden)leafFrame=requestAnimationFrame(drawLeaves)
 }
 new MutationObserver(weather).observe($('game'),{attributes:true,attributeFilter:['inert']});
