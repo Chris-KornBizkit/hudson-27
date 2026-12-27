@@ -62,7 +62,7 @@ const journalIcon=()=>sprite("props",10);
 const shopIcon=()=>sprite("props",11);
 const bolt=()=>sprite("tools",9,'bolt');
 const coin=()=>sprite("tools",8,'coin');
-const decorNames=['Potted Palm','Hydrangeas','Brass Lamp','Leather Luggage'];
+const decorNames=['야자 화분','수국 꽃병','황동 스탠드','가죽 여행 가방'];
 const lights=[0,1,2,3];
 const vectors={
  gear:'<path d="M9 4l.8-2h4.4l.8 2 2 .9 2.1-.7 2.6 3.7-1.6 1.7v4.8l1.6 1.7-2.6 3.7-2.1-.7-2 .9-.8 2H9.8L9 20l-2-.9-2.1.7-2.6-3.7 1.6-1.7V9.6L2.3 7.9l2.6-3.7 2.1.7Z"/><circle cx="12" cy="12" r="3.7"/>',

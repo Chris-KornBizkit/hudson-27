@@ -1,5 +1,6 @@
 "use strict";
 
+document.querySelectorAll('.release').forEach(el=>el.textContent='v'+RELEASE);
 let selected=-1,undo=null,hintTimer=0,toastTime=0;
 const ms=n=>Math.max(0,Math.ceil(n/1000));
 const recipeNames=()=>needs().map(getName).join(' + ');
@@ -236,7 +237,7 @@ function energy(){
  actions(btn('close','Close','soft')))
 }
 function settings(){
- popup('Settings','<p>27 Hudson Row · Staff Quarters</p>'+
+ popup('Settings','<p>27 Hudson Row · v'+RELEASE+' · Staff Quarters</p>'+
  accounts.settingsRow()+
  ambience.rows()+
  line('sound',sprite('tools',9),'Sound FX','합성 및 설치 소리',s.muted?'Off':'On')+
@@ -259,7 +260,7 @@ function settings(){
 function help(){
  popup('How to Play',[
  [piece(1),'Merge Items','하나를 다른 하나로 끌거나 같은 두 칸을 차례로 누르세요. 빈칸으로 옮길 수도 있어요.'],
- [piece(104),'Generators','한 번 누르면 재료가 하나 나와요. 빨간 공구함은 쇠못을 줍니다. 8회 사용하면 14초 동안 쉬어요.'],
+ [piece(104),'Generators','한 번 누르면 재료가 하나 나와요. 빨간 공구함은 쇠못을 줍니다. 생산기마다 '+BURST+'회 사용하면 '+(REST/1000)+'초 동안 쉬어요.'],
  [piece(200),'Crates & Cobwebs','바로 옆이나 대각선 칸에서 합치세요. 숨은 물건이 나타나요. 거미줄에는 같은 물건을 직접 합쳐 보세요.'],
  [piece(202),'Board Space','에너지 병과 보물은 눌러서 받으세요. 남는 재료는 선택해 보관하거나 팔 수 있어요.'],
  [sprite('props',0),'Craft & Build','위쪽 작업에 필요한 것만 모아요. 부품 그림을 누르면 합성 순서가 보여요. 초록 버튼을 누르면 재료를 사용해요.'],

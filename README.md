@@ -60,3 +60,7 @@ Books와 Leather는 11장, Lights는 14장, Hi-Fi는 17장에서 열립니다. �
 ## 배경음악
 
 기존 Hudson Morning에 클라리넷 스윙 Riverside Swing, 피아노 왈츠 Velvet Waltz, 심야 재즈 Library After Hours, 보사노바 Magnolia Terrace, 일요일의 재즈 The Sunday Post를 더했습니다. 웹에서는 재생할 한 곡만 불러옵니다. 재생 순서와 음악 설정은 이 브라우저에 보관하며 게임 저장 기록과 분리됩니다.
+
+## v1.0.1
+
+가구와 소품 이름을 한글로 통일했습니다. 생산기마다 12개를 연속으로 꺼낼 수 있고 12번째에 8초 동안 쉽니다. 에너지 회복 속도와 기존 보드, 가구 위치, 방향은 유지됩니다.
