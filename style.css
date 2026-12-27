@@ -494,6 +494,8 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .sheet.grovekit{background-image:url("assets/grovekit.webp")}
 .sheet.baths{background-image:url("assets/baths.webp")}
 .sheet.bathskit{background-image:url("assets/bathskit.webp")}
+.sheet.recital{background-image:url("assets/recital.webp")}
+.sheet.recitalkit{background-image:url("assets/recitalkit.webp")}
 
 #wings{position:absolute;inset:0;pointer-events:none}
 #wings .spot{width:var(--libraryHit,56px);z-index:3800}

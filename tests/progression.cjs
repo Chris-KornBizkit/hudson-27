@@ -8,8 +8,8 @@ const world=vm.createContext({window:{matchMedia:()=>({matches:false})},assert})
 const run=code=>vm.runInContext(code,world);
 run(fs.readFileSync(path.join(__dirname,"..","engine.js"),"utf8"));
 run(`
-assert.equal(jobs.length,80);
-assert.equal(names.flat().length,192);
+assert.equal(jobs.length,90);
+assert.equal(names.flat().length,216);
 for(const [i,j] of jobs.entries()){
  for(const phase of j.slice(2,4)){
   assert.equal(new Set(phase).size,phase.length);
