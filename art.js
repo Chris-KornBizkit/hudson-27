@@ -5,16 +5,33 @@ const furnitureRects=[
  [90,324,145,328],[321,369,314,257],[654,336,269,300],[975,320,251,327],
  [52,650,264,283],[324,690,322,224],[651,641,286,288],[977,653,247,269],
  [20,968,289,265],[339,971,286,255],[668,942,241,285],[1021,924,164,313]];
-const atlas={parts:[1536,1024,6,4],tools:[1448,1086,4,3],nails:[1536,1024,3,2],props:[1448,1086,4,3],furniture:[1261,1247],cast:[1536,1024]};
+// Square viewports in props.webp, including the journal and coin pouch.
+const propFrames=[
+ [10,17,198],
+ [212,18,189],
+ [407,15,199],
+ [626,17,174],
+ [8,214,188],
+ [195,211,208],
+ [410,211,184],
+ [602,208,205],
+ [6,409,192],
+ [181,390,218],
+ [402,396,224],
+ [619,397,190]
+];
+const atlas={parts:[1536,1024,6,4],tools:[1448,1086,4,3],nails:[1536,1024,3,2],props:[810,608],furniture:[1261,1247],cast:[1536,1024]};
 function rect(a,i){
+ if(a==="props"){const [x,y,size]=propFrames[i];return [x,y,size,size]}
  if(a==='furniture')return furnitureRects[i];
  if(a==='cast')return [[149,45,236,236],[454,0,243,243],[768,38,238,238],[1110,0,231,231]][i];
  let [w,h,c,r]=atlas[a],x=i%c,y=Math.floor(i/c);
- let xs=a==='parts'?[0,265,521,768,1029,1266,1536]:a==='tools'?[0,380,741,1071,1448]:a==='props'?[0,360,723,1080,1448]:[0,512,1024,1536];
- let ys=a==='tools'?[0,362,705,1086]:a==='parts'?[0,267,506,763,1024]:a==='props'?[0,370,724,1086]:[0,512,1024];
+ let xs=a==='parts'?[0,265,521,768,1029,1266,1536]:a==='tools'?[0,380,741,1071,1448]:[0,512,1024,1536];
+ let ys=a==='tools'?[0,362,705,1086]:a==='parts'?[0,267,506,763,1024]:[0,512,1024];
  return [xs[x],ys[y],xs[x+1]-xs[x],ys[y+1]-ys[y]];
 }
 function sprite(a,i,cls=''){
+ if(a==='props')cls+=' prop-'+i;
  const [w,h]=atlas[a],[x,y,r,b]=rect(a,i),k=Math.max(r,b);
  return '<span aria-hidden="true" class="sprite '+cls+'"><i class="sheet '+a+'" style="width:'+100*r/k+'%;height:'+100*b/k+'%;background-size:'+100*w/r+'% '+100*h/b+'%;background-position:'+100*x/(w-r)+'% '+100*y/(h-b)+'%"></i></span>'
 }
@@ -25,9 +42,11 @@ function piece(t,cls=''){
  if(group(t)===4)return sprite("nails",t%10-1,cls);
  return sprite("parts",6*group(t)+t%10-1,cls)
 }
+const journalIcon=()=>sprite("props",10);
+const shopIcon=()=>sprite("props",11);
 const bolt=()=>sprite("tools",9,'bolt');
 const coin=()=>sprite("tools",8,'coin');
-const decorNames=['야자 화분','수국 화병','황동 스탠드','가죽 여행 가방'];
+const decorNames=['Potted Palm','Hydrangeas','Brass Lamp','Leather Luggage'];
 const lights=[0,1,2,3];
 const vectors={
  gear:'<path d="M9 4l.8-2h4.4l.8 2 2 .9 2.1-.7 2.6 3.7-1.6 1.7v4.8l1.6 1.7-2.6 3.7-2.1-.7-2 .9-.8 2H9.8L9 20l-2-.9-2.1.7-2.6-3.7 1.6-1.7V9.6L2.3 7.9l2.6-3.7 2.1.7Z"/><circle cx="12" cy="12" r="3.7"/>',
@@ -47,4 +66,3 @@ function btn(action,txt,cls='',label=''){
 }
 function face(i){return sprite('cast',i,'face')}
 function level(t){return '<small class="level">'+Math.abs(t)%10+'</small>'}
-

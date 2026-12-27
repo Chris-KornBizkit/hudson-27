@@ -25,12 +25,12 @@ const accounts=(()=>{
  }
  const active=()=>!!session?.uid;
  const here=c=>session===c&&(!c.uid||api?.user()?.uid===c.uid);
- const title=x=>x.step>=20?'10장 완공':(1+Math.floor(x.step/2))+'장 · '+(x.pending?'설치 대기':jobs[Math.floor(x.step/2)][x.step%2]);
+ const title=x=>x.step>=20?'Ch. 10 Complete':'Ch. '+(1+Math.floor(x.step/2))+' · '+(x.pending?'Ready to Place':jobs[Math.floor(x.step/2)][x.step%2]);
  const rank=x=>x.step*2+Number(x.pending);
  const dt=t=>new Date(t).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
  function note(message,error=false){
   status=message;failure=error;
-  chip.textContent=active()?(error?'연결 확인':session.record.dirty?'저장 대기 중':'동기화 완료'):'Google 로그인';
+  chip.textContent=active()?(error?'Check Connection':session.record.dirty?'Saving…':'Synced'):'Sign In';
   chip.className='cloudChip '+(error?'err':active()&&!session.record.dirty?'ok':'wait');
   if($('cloudSync'))$('cloudSync').textContent=message
  }
@@ -47,14 +47,14 @@ const accounts=(()=>{
   if(!entry.open)entry.showModal();
   $('welcome').textContent=label;$('welcomeMsg').textContent=body;
   signin.hidden=mode==='busy';signin.disabled=busy||mode==='busy';guest.disabled=busy;
-  signin.querySelector('span').textContent=mode==='retry'?'다시 연결하기':'Google 계정으로 계속하기';
+  signin.querySelector('span').textContent=mode==='retry'?'Try Again':'Continue with Google';
   signin.dataset.mode=mode;
-  guest.textContent=read(guestKey)?'이 브라우저의 게스트 기록 열기':'로그인 없이 시작'
+  guest.textContent=read(guestKey)?'Continue as Guest':'Play as Guest'
  }
  entry.addEventListener('cancel',e=>e.preventDefault());
  function showLogin(text){
   const local=read(guestKey);
-  gate('어디서든 이어서 플레이하세요',text||(local?'처음 연결할 때는 웹 게스트와 계정 중 더 많이 진행한 기록으로 시작해요. 계정 기록을 바꾸기 전에는 사본을 남겨요.':'Google 계정에 자동 저장해요. 같은 계정으로 로그인하면 휴대폰과 PC에서 이어서 할 수 있어요.'),'login')
+  gate('Play Anywhere',text||(local?'처음 연결할 때는 웹 게스트와 계정 중 더 많이 진행한 기록으로 시작해요. 계정 기록을 바꾸기 전에는 사본을 남겨요.':'Google 계정에 자동 저장해요. 같은 계정으로 로그인하면 휴대폰과 PC에서 이어서 할 수 있어요.'),'login')
  }
  function detach(){
   epoch++;clearTimeout(sendTimer);clearTimeout(backoffTimer);watchStop?.();watchStop=null;session=null;history=[];
@@ -76,7 +76,7 @@ const accounts=(()=>{
   if(busy)return;
   detach();authStop?.();authStop=null;
   try{start(null,cache(null)||freshRecord(fresh()))}
-  catch{gate('웹 저장 기록 확인 필요','기존 게스트 기록을 덮어쓰지 않았습니다. 다른 브라우저에서 열어 주세요.','retry')}
+  catch{gate('Check Guest Save','기존 게스트 기록을 덮어쓰지 않았습니다. 다른 브라우저에서 열어 주세요.','retry')}
  }
  function backup(c,raw){
   // A local extra fallback, including edits made while a conflicting transaction was in flight.
@@ -121,7 +121,7 @@ const accounts=(()=>{
    stateOf(reply);
    if(reply.conflict){
     backup(c,c.record.raw);applyRemote(c,reply,true);
-    toast('두 기록이 겹쳐 계정 기록을 열었어요. 다른 진행은 계정의 보관함에 남겼습니다.')
+    toast('두 기록이 겹쳐 계정 기록을 열었어요. 다른 진행은 계정의 Save Archive에 남겼습니다.')
    }else if(c.record===base){
     applyRemote(c,reply,true)
    }else{
@@ -172,7 +172,7 @@ const accounts=(()=>{
   detach();const token=epoch;connecting=true;
   const owns=()=>token===epoch&&api?.user()?.uid===uid;
   let saved;
-  gate('저장 기록을 확인하는 중','이 계정의 최신 진행을 가져오고 있어요.');
+  gate('Loading Your Save','이 계정의 최신 진행을 가져오고 있어요.');
   try{
    saved=cache(uid);
    const visitor=interactive?cache(null):null;
@@ -199,14 +199,14 @@ const accounts=(()=>{
    if(!owns())return;
    if(saved&&!session&&e.message!=='invalid'&&e.code!=='permission-denied'){
     start(uid,saved);note('기기 기록을 열었어요. 다시 연결되면 동기화합니다.',true);retry(session)
-   }else gate('계정에 연결하지 못했어요',message(e),'retry')
+   }else gate('Connection Failed',message(e),'retry')
   }finally{connecting=false}
  }
  async function connect(){
   if(connecting)return;
   const token=++epoch;
-  gate('저장 기록 확인 중','Google 계정 연결을 준비하고 있어요.');
-  const slow=setTimeout(()=>{if(token===epoch&&entry.open)gate('연결이 늦어지고 있어요','다시 연결하거나 로그인 없이 시작할 수 있어요.','retry')},9000);
+  gate('Connecting…','Google 계정 연결을 준비하고 있어요.');
+  const slow=setTimeout(()=>{if(token===epoch&&entry.open)gate('Still Connecting…','다시 연결하거나 로그인 없이 시작할 수 있어요.','retry')},9000);
   try{
    api=await import('./store.mjs?v=1');await api.ready();
    if(token!==epoch)return;
@@ -218,7 +218,7 @@ const accounts=(()=>{
    const user=api.user();
    if(user)await link(user.uid,false);
    else showLogin()
-  }catch(e){if(token===epoch)gate('계정 준비를 완료하지 못했어요',message(e),'retry')}
+  }catch(e){if(token===epoch)gate('Sign-In Unavailable',message(e),'retry')}
   finally{clearTimeout(slow)}
  }
  signin.onclick=async()=>{
@@ -233,16 +233,16 @@ const accounts=(()=>{
  };
  guest.onclick=useGuest;
  function settingsRow(){
-  return line('account',sprite('tools',11),active()?'Google 계정 · 자동 저장':'Google 계정 연결',active()?status:'휴대폰과 PC에서 이어서 플레이',svg('right'))
+  return line('account',sprite('tools',11),active()?'Google Account':'Sign in with Google',active()?status:'휴대폰과 PC에서 이어서 플레이',svg('right'))
  }
  function menu(){
   if(!active()){connect();return}
-  popup('Google 계정','<h3 id="cloudMessage"></h3><p id="cloudSync"></p>'+
-   '<p>같은 계정으로 로그인하면 다른 기기에서도 이어서 할 수 있어요. 기기를 바꾸기 전에 동기화 완료 표시를 확인하세요.</p>'+
-   line('cloudNow',sprite('tools',11),'지금 동기화',title(s),'확인')+
-   line('cloudArchive',sprite('tools',10),'기록 보관함','동시 진행이나 교체 전에 보관한 기록','보기')+
-   actions(btn('cloudLogout','로그아웃','soft'),btn('close','계속하기','mainBtn')));
-  $('cloudMessage').textContent=api.user()?.email||api.user()?.displayName||'Google 계정';$('cloudSync').textContent=status
+  popup('Google Account','<h3 id="cloudMessage"></h3><p id="cloudSync"></p>'+
+   '<p>같은 계정으로 로그인하면 다른 기기에서도 이어서 할 수 있어요. 기기를 바꾸기 전에 ‘Synced’ 표시를 확인하세요.</p>'+
+   line('cloudNow',sprite('tools',11),'Sync Now',title(s),'Sync')+
+   line('cloudArchive',sprite('tools',10),'Save Archive','동시 진행이나 교체 전에 보관한 기록','View')+
+   actions(btn('cloudLogout','Sign Out','soft'),btn('close','Continue','mainBtn')));
+  $('cloudMessage').textContent=api.user()?.email||api.user()?.displayName||'Google Account';$('cloudSync').textContent=status
  }
  async function now(){if(!active())return;note('계정 기록 확인 중…');await resume(session)}
  async function logout(){
@@ -256,7 +256,7 @@ const accounts=(()=>{
  }
  async function archives(){
   const c=session;if(!active())return;
-  popup('기록 보관함','<p>보관된 기록을 확인하고 있어요.</p>');
+  popup('Save Archive','<p>보관된 기록을 확인하고 있어요.</p>');
   const target=inner.querySelector('.dialogbody');
   const saved=read(key(c.uid)+'.backup');let msg='';
   try{history=await api.list(c.uid)}catch{history=[];msg='서버에 연결할 수 없어 이 기기의 기록만 표시합니다.'}
@@ -264,14 +264,14 @@ const accounts=(()=>{
   if(saved)history.unshift(JSON.parse(saved));
   const seen=new Set();
   history=history.filter(x=>{try{parse(x.raw);if(seen.has(x.raw))return false;seen.add(x.raw);return true}catch{return false}}).sort((a,b)=>b.synced-a.synced);
-  popup('기록 보관함','<p>'+msg+(history.length?'기록을 선택한 뒤 교체 여부를 결정할 수 있어요.':'따로 보관된 기록이 없어요.')+'</p>'+
-   history.map((x,i)=>line('cloudPick:'+i,sprite('tools',10),title(parse(x.raw)),dt(x.synced),'열기')).join('')+
-   actions(btn('account','돌아가기','soft')))
+  popup('Save Archive','<p>'+msg+(history.length?'기록을 선택한 뒤 교체 여부를 결정할 수 있어요.':'따로 보관된 기록이 없어요.')+'</p>'+
+   history.map((x,i)=>line('cloudPick:'+i,sprite('tools',10),title(parse(x.raw)),dt(x.synced),'Open')).join('')+
+   actions(btn('account','Back','soft')))
  }
  function pick(i){
   if(!active()||!history[i])return;
   loadCandidate=parse(history[i].raw);
-  popup('보관 기록 복원','<p>'+title(s)+' 진행을 '+title(loadCandidate)+' 기록으로 교체할까요? 같은 계정의 모든 기기에 반영됩니다.</p>'+actions(btn('cloudArchive','취소','soft'),btn('restore','교체','red')))
+  popup('Restore Save','<p>'+title(s)+' 진행을 '+title(loadCandidate)+' 기록으로 교체할까요? 같은 계정의 모든 기기에 반영됩니다.</p>'+actions(btn('cloudArchive','Cancel','soft'),btn('restore','Restore','red')))
  }
  window.addEventListener('storage',e=>{
   const c=session;if(!c||e.key!==key(c.uid)||!e.newValue||c.sending)return;
@@ -288,4 +288,3 @@ const accounts=(()=>{
  if(read(modeKey)==='guest')useGuest();else connect();
  return {active,persist,menu,settingsRow,now,logout,archives,pick}
 })();
-

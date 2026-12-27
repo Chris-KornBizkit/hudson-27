@@ -4,33 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#113b34">
-<title>허드슨 27번지 · 첫 번째 집</title>
-<link rel="stylesheet" href="style.css?v=1">
-<link rel="stylesheet" href="account.css?v=1">
+<title>27 Hudson Row</title>
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="account.css?v=2">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="touch.png">
-<link rel="manifest" href="app.webmanifest">
-<meta name="apple-mobile-web-app-title" content="허드슨 27번지">
+<link rel="manifest" href="app.webmanifest?v=2">
+<meta name="apple-mobile-web-app-title" content="27 Hudson Row">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <main id="game" class="map" inert>
-<section id="manor" aria-label="저택">
+<section id="manor" aria-label="Estate">
  <div id="viewport"><div id="world">
  <div id="foyer"><div id="objects"></div><div class="lamp a"></div><div class="lamp b"></div><div class="lamp c"></div><div id="buildSpot"></div></div>
- <div id="estate"><div id="areaLabel"></div><span class="future">전체 부지 · 완공 예상도</span></div>
+ <div id="estate"><div id="areaLabel"></div><span class="future">Estate Preview</span></div>
  </div></div>
  <canvas id="weather" aria-hidden="true"></canvas>
- <div id="sceneHeader"><div class="identity"><small>27 &nbsp; H U D S O N &nbsp; R O W</small><h1>허드슨 27번지</h1></div><div id="mapStats"></div></div>
- <button id="cloudChip" data-action="account" class="cloudChip">Google 로그인</button><div id="manorNav"></div>
+ <div id="sceneHeader"><div class="identity"><small>New York</small><h1 lang="en">27 Hudson Row</h1></div><div id="mapStats"></div></div>
+ <button id="cloudChip" data-action="account" class="cloudChip">Sign In</button><div id="manorNav"></div>
  <div id="lens"></div>
  <div id="mapTask"></div>
 </section>
-<section id="work" aria-label="머지 작업대">
+<section id="work" aria-label="Workshop">
  <div class="boardWrap">
  <div id="head"></div>
  <div id="orders"></div>
- <div id="desk"><div id="grid" role="group" aria-label="머지 보드"></div></div>
+ <div id="desk"><div id="grid" role="group" aria-label="Merge Board"></div></div>
  <div id="inspector"></div>
  <div id="belt"></div>
  </div>
@@ -42,18 +42,18 @@
 <dialog id="dialog" aria-labelledby="modalTitle"><div id="inner"></div></dialog>
 <dialog id="entry" aria-labelledby="entryTitle">
  <div class="arrival">
- <div class="vista"><div class="titleFade"><small>27 &nbsp; H U D S O N &nbsp; R O W</small><h2 id="entryTitle">허드슨 27번지</h2></div></div>
+ <div class="vista"><div class="titleFade"><small>New York</small><h2 lang="en" id="entryTitle">27 Hudson Row</h2></div></div>
  <div class="arrivalText">
- <b id="welcome" tabindex="-1" autofocus>저택의 문을 열고 있어요</b>
+ <b id="welcome" tabindex="-1" autofocus>Welcome to 27 Hudson Row</b>
  <p id="welcomeMsg" role="status">계정 연결을 확인하고 있습니다.</p>
- <button id="signin" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.1-1.93 3.27-4.78 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.24 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09a6.61 6.61 0 0 1 0-4.18V7.07H2.15a11 11 0 0 0 0 9.86z"/><path fill="#EA4335" d="M12 5.38a5.98 5.98 0 0 1 4.22 1.65l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.85 6.07l3.69 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span>Google 계정으로 계속하기</span></button>
- <button id="guest">로그인 없이 시작</button>
+ <button id="signin" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.1-1.93 3.27-4.78 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.24 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09a6.61 6.61 0 0 1 0-4.18V7.07H2.15a11 11 0 0 0 0 9.86z"/><path fill="#EA4335" d="M12 5.38a5.98 5.98 0 0 1 4.22 1.65l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.85 6.07l3.69 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span>Continue with Google</span></button>
+ <button id="guest">Play as Guest</button>
  <p class="fine">진행 기록은 달시계 우편국과 별도로 저장돼요.</p>
  </div></div></dialog>
-<script src="engine.js?v=1"></script>
-<script src="art.js?v=1"></script>
-<script src="garden.js?v=1"></script>
-<script src="ui.js?v=1"></script>
-<script src="account.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="garden.js?v=2"></script>
+<script src="ui.js?v=2"></script>
+<script src="account.js?v=2"></script>
 </body>
 </html>

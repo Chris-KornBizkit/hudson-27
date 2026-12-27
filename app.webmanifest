@@ -1,7 +1,7 @@
 {
-  "name": "허드슨 27번지",
-  "short_name": "허드슨 27",
-  "lang": "ko",
+  "name": "27 Hudson Row",
+  "short_name": "27 Hudson Row",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "background_color": "#103d34",

@@ -54,7 +54,7 @@ function renderObjects(){
  let spot="";
  if(!complete()&&editing<0&&!look){
  let i=chapter(),[x,y]=plan[i];
- spot=btn('task',ready()||s.pending?svg('check'):sprite('nails',5),'spot '+(ready()||s.pending?'ready':''),jobs[i][1]+' 작업').replace('<button','<button style="left:'+x/10.24+'%;top:'+y/15.36+'%"')
+ spot=btn('task',ready()||s.pending?svg('check'):sprite('nails',5),'spot '+(ready()||s.pending?'ready':''),jobs[i][1]+' · Task').replace('<button','<button style="left:'+x/10.24+'%;top:'+y/15.36+'%"')
  }
  $('buildSpot').innerHTML=spot;
 }
