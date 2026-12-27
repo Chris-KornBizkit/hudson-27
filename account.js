@@ -69,7 +69,7 @@ const accounts=(()=>{
  function start(uid,record){
   session={uid,record,sending:false,started:0};started=true;put(key(uid),JSON.stringify(record));put(modeKey,uid?'google':'guest');
   if(entry.open)entry.close();game.inert=false;
-  replaceBoard(record,true);note(uid?'계정에 저장됐어요.':'이 브라우저에만 저장합니다.')
+  replaceBoard(record,true);introduction();note(uid?'계정에 저장됐어요.':'이 브라우저에만 저장합니다.')
  }
  function freshRecord(x){return {raw:JSON.stringify(x),revision:0,dirty:false}}
  function useGuest(){

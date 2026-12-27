@@ -16,3 +16,10 @@
 빌드 과정 없이 GitHub Pages가 `main` 브랜치의 루트에서 자동 배포합니다. 저장 파일이나 서비스 계정 인증 정보는 커밋하지 마세요.
 
 Firebase 웹 앱 이름은 `hudson27`입니다. 현재 진행은 `hudsonPlayers/{uid}/sync/current`, 충돌 및 교체 전 사본은 `hudsonPlayers/{uid}/devices/{slot}`에 저장합니다. 같은 Firebase 프로젝트를 쓰는 달시계 우편국과 인증 세션 및 저장 경로가 분리됩니다. 두 게임이 함께 쓰는 [Firestore 규칙](https://github.com/Chris-KornBizkit/moonclock-manor/blob/main/firestore.rules)은 별도로 관리합니다.
+
+## 현관에서 즐기기
+
+- 첫 대화와 각 장의 대화에서 답을 고르면 상대의 반응이 달라집니다. Skip으로 건너뛰어도 보상은 같습니다. Journal → Conversations에서 다시 읽을 수 있습니다.
+- Settings에서 Music과 Sound FX를 따로 조절합니다. 첫 터치나 클릭 후 피아노와 클라리넷이 연주하는 Hudson Morning이 반복됩니다. 게임을 떠나면 자동으로 멈춥니다.
+- Vibration은 진동이 지원되는 터치 기기에서만 활성화됩니다. Music과 Vibration 설정은 현재 브라우저에 보관합니다. Animation을 끄면 현관과 머지 효과도 멈춥니다.
+- 우편함의 편지, 창가 벤치의 고양이와 꽃밭의 나비는 가구를 놓으며 하나씩 만날 수 있습니다.

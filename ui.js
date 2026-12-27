@@ -1,13 +1,13 @@
 "use strict";
-const game=$('game'),grid=$('grid'),dialog=$('dialog'),inner=$('inner');
-let selected=-1,undo=null,audioCtx=null,hintTimer=0,toastTime=0;
+
+let selected=-1,undo=null,hintTimer=0,toastTime=0;
 const ms=n=>Math.max(0,Math.ceil(n/1000));
 const recipeNames=()=>needs().map(getName).join(' + ');
 function toast(t){clearTimeout(toastTime);$('toast').textContent=t;$('toast').classList.add('on');toastTime=setTimeout(()=>$('toast').classList.remove('on'),2250)}
 function chime(kind){
  if(s.muted)return;
  try{
- audioCtx??=new AudioContext();
+ if(!ambience.audio())return;
  const tones=({pop:[475],merge:[553,831],win:[523,659,784,1047],claim:[739,988],tap:[370]})[kind]||[440];
  tones.forEach((f,i)=>{
  let osc=audioCtx.createOscillator(),vol=audioCtx.createGain(),t=audioCtx.currentTime+i*.075;osc.frequency.value=f;
@@ -45,7 +45,7 @@ function showCompletion(i){
  '<div class="loot">'+coin()+' +'+FINISH_BONUS.coins+' &nbsp; '+bolt()+' +'+FINISH_BONUS.energy+'</div>'+
  ([1,3,5,7].includes(i)?'<p class="center">다음 구역의 이삿짐이 도착했어요. 빈칸에 놓인 상자 옆에서 합쳐 보세요.</p>':'')+
  (i===9?'<h3 class="center">Staff Quarters · 10 / 100</h3><p class="center">첫 구역을 완성했어요. 가구 배치와 자유 머지는 계속 즐길 수 있습니다.</p>':'')+
- actions(btn('admire','View Foyer','soft'),i===9?btn('album','Journal','mainBtn'):btn('work','Start Ch. '+(i+2),'mainBtn')))
+ actions(btn('admire','View Foyer','soft'),btn('chapterTalk:'+(i+1),i===9?'Finale':'Start Ch. '+(i+2),'mainBtn')))
 }
 function mapState(){return [s.step,s.pending,editing,overview,look,s.motion,desktop(),ready(),s.decor.join(),s.loc.join()].join('|')}
 function renderMap(){
@@ -160,7 +160,7 @@ function doTask(){
  if(!ready()){
  if(desktop())showRecipe();else goWork();return
  }
- selected=-1;undo=null;const c=chapter();submit();changed();chime('win');
+ selected=-1;undo=null;const c=chapter();submit();changed();chime('win');ambience.buzz('craft');
  if(s.pending)beginPlace(c);
  else{
  const j=jobs[c];
@@ -184,6 +184,7 @@ function chain(t){
 }
 function album(){
  popup('Foyer Journal','<h3>Staff Quarters · '+chapter()+'/10</h3><p>Merges '+s.merges+' &nbsp; | &nbsp; Items '+s.seen.length+'/28</p><div class="progress" style="margin:8px 0 12px"><i style="width:'+chapter()*10+'%"></i></div>'+
+ line('stories',journalIcon(),'Conversations','지금까지 만난 사람들의 대화','Replay')+
  jobs.map((j,i)=>line(i<chapter()?'edit:'+i:i===chapter()?'recipe':'peek:'+i,sprite('furniture',i),'Ch. '+(i+1)+' · '+j[1],j[0],i<chapter()?'Move':i===chapter()?'Active':'Locked',i===chapter()?'sel':i>chapter()?'off':'')).join('')+
  actions(btn('book','Item Guide','soft'),btn('home','Foyer','mainBtn')))
 }
@@ -209,12 +210,14 @@ function energy(){
 function settings(){
  popup('Settings','<p>27 Hudson Row · Foyer &amp; Hall</p>'+
  accounts.settingsRow()+
- line('sound',sprite('tools',9),'Sound','합성 및 설치 소리',s.muted?'Off':'On')+
- line('motion',sprite('furniture',10),'Animation','나뭇잎과 합성 애니메이션',s.motion?'On':'Off')+
+ ambience.rows()+
+ line('sound',sprite('tools',9),'Sound FX','합성 및 설치 소리',s.muted?'Off':'On')+
+ line('motion',sprite('furniture',10),'Animation','현관과 머지 애니메이션',s.motion?'On':'Off')+
  line('help',journalIcon(),'How to Play','합성, 물건 보관, 배치','View')+
  '<h3>Game Saves</h3><p>'+(saveError||'Google 로그인 시 계정에 자동 저장합니다. 파일 백업은 따로 보관할 수 있어요.')+'</p>'+
  actions(btn('export','Export','soft'),btn('import','Import','soft'))+
  '<input type="file" hidden id="file" accept=".json,application/json">'+actions(btn('close','Continue','mainBtn')));
+ inner.querySelector('[data-action=vibration]').disabled=!ambience.supported;
  $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
@@ -261,7 +264,7 @@ function dropItem(a,b,swap=true){
  if(!part(s.board[a])||a===b||b<0)return;
  const before=snapshot(),target=s.board[b],r=merge(a,b);
  if(r){
- selected=-1;undo=before;changed([b,...r.opened]);burst(grid.children[b]);chime('merge');
+ selected=-1;undo=before;changed([b,...r.opened]);burst(grid.children[b]);chime('merge');ambience.buzz('merge');if(s.motion)grid.children[b].classList.add('mergeRing');
  if(r.opened.length)toast('나무 상자 '+r.opened.length+'개 열림');
  else if(r.web)toast('거미줄을 걷었어요!');
  else if(s.merges%5===0)toast('합성 보너스 · 동전 +2');
@@ -311,6 +314,14 @@ function act(action){
  case 'cloudArchive':accounts.archives();break;
  case 'cloudPick':accounts.pick(n);break;
  case 'settings':settings();break;
+ case 'music':case 'vibration':{
+  const top=inner.querySelector('.dialogbody')?.scrollTop||0;
+  ambience.toggle(id);settings();inner.querySelector('.dialogbody').scrollTop=top;break
+ }
+ case 'stories':sceneList();break;
+ case 'replay':showScene(n,'archive');break;
+ case 'chapterTalk':showScene(n,n===10?'foyer':'board');break;
+ case 'sceneExit':case 'sceneNext':case 'reply':sceneAction(id,n);break;
  case 'help':help();break;
  case 'sound':s.muted=!s.muted;save();chime('tap');settings();break;
  case 'motion':s.motion=!s.motion;save();weather();stampUI();settings();break;
@@ -377,7 +388,10 @@ function act(action){
  }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;act(b.dataset.action)});
-dialog.addEventListener('click',e=>{if(e.target===dialog)closeDialog()});
+function dismiss(){if(inner.querySelector('.story'))sceneAction('sceneExit');else closeDialog()}
+dialog.addEventListener('click',e=>{if(e.target===dialog)dismiss()});
+dialog.addEventListener('cancel',e=>{if(inner.querySelector('.story')){e.preventDefault();dismiss()}});
+new MutationObserver(weather).observe(dialog,{attributes:true,attributeFilter:['open']});
 document.addEventListener('keydown',e=>{
  if(dialog.open)return;
  if(e.key==='Escape'){if(editing>=0)cancelPlace();else goHome()}

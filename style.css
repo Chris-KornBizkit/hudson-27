@@ -212,3 +212,46 @@ dialog::backdrop{background:#071e1c99;backdrop-filter:blur(3px)}
 #inspector b{font-size:.95em}#inspector .iteminfo{min-width:0}
 #head .profile{gap:.48em}#head .profile b{display:block;text-align:left}
 @media(max-width:360px){.line{gap:7px}.line>.sprite{width:42px}.line b{font-size:14px}.dialoghead h2{font-size:18px}}
+
+/* Conversation portraits use a wider crop from the same four-character cast. */
+dialog:has(.story){width:min(90vw,414px)}
+.story{overflow:auto;max-height:90dvh;border-radius:21px}
+.storyArt{position:relative;display:flex;align-items:flex-end;overflow:hidden;background:#f6e6d0;border-bottom:3px solid #ba8041;padding-top:69px}
+.sceneTag{position:absolute;inset:0 0 auto;text-align:center;padding:11px 14px 12px;background:linear-gradient(#276e59,#0f493f);color:#fff9db;box-shadow:0 2px 0 #dcaf5f}
+.sceneTag small{color:#ffe29c;letter-spacing:.19em;text-transform:uppercase;font-size:10px;font-weight:800}
+.sceneTag h2{font:700 clamp(18px,5.4vw,23px)/1.2 var(--serif);letter-spacing:-.02em;margin-top:3px}
+.storyArt .close{position:absolute;top:10px;right:9px;font-size:10px;width:28px;height:28px;box-shadow:none;border:1px solid #f5dfa277;background:#0e473b;color:#fff}
+.actor{display:block;width:50%;aspect-ratio:1.08;background:url("assets/cast.webp") left top/410% auto no-repeat;transform-origin:50% 100%;filter:saturate(.62);mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent);scale:1;transition:filter .22s,scale .22s}
+.actor0{background-position:3.5% top;background-size:448% auto}.actor1{background-position:33.6% top;background-size:457% auto}.actor2{background-position:61.7% top;background-size:455% auto}.actor3{background-position:94.5% top;background-size:465% auto}
+.side1:not(.actor3),.side0.actor3{transform:scaleX(-1)}
+.actor.speaking{filter:none;scale:1.035;z-index:1}
+.sceneTag,.storyArt .close{z-index:2}
+.sceneBody{padding:16px 21px 19px}
+.sceneHead{display:flex;justify-content:space-between;align-items:center}
+.sceneHead b{font:700 21px var(--serif);color:#175949;letter-spacing:0}
+.sceneHead span{display:flex;gap:5px}.sceneHead i{width:17px;height:4px;border-radius:6px;background:#ddc999}.sceneHead .lit{background:#278268}
+.sceneBody p{font-size:clamp(14px,3.9vw,16px);line-height:1.55;margin-top:8px;min-height:3.1em}
+.quoted{font-size:13px;color:#825625;padding-top:6px}
+.answers{margin-top:12px;display:grid;gap:8px}.answers small{color:#81603a;letter-spacing:.03em}
+.answer{background:#fffaf0;color:#155744;border:1px solid #c9a16f;box-shadow:0 2px #caa468;border-radius:13px;min-height:46px;text-align:left;font-size:14px;white-space:normal;justify-content:space-between;padding:10px 12px}
+.answer svg{width:16px;height:16px;flex:none}.answer:active{background:#e7f4ce}
+.story button:focus:not(:focus-visible){outline:none}
+@media(max-height:610px){.storyArt{padding-top:58px}.actor{aspect-ratio:1.28}.sceneBody{padding:10px 16px 14px}.sceneTag{padding:8px}.sceneTag h2{font-size:18px}.sceneBody p{margin-top:4px}.answers{margin-top:6px}.answer{min-height:40px;padding:7px 10px}}
+@media(max-height:430px) and (orientation:landscape){dialog:has(.story){width:min(92vw,670px)}.story{display:grid;grid-template-columns:44% 1fr}.actor{aspect-ratio:.76}.storyArt{align-items:flex-start}.sceneTag h2{font-size:16px}.storyArt .close{top:4px;right:5px}.sceneBody p{min-height:0}}
+.line>span.deviceIcon:not(.sprite){flex:0 0 50px;display:grid;place-items:center;width:50px;color:#267460;font-size:25px}
+.line:disabled{opacity:.72}
+@media(max-width:360px){.line>span.deviceIcon:not(.sprite){flex-basis:42px;width:42px}}
+
+.obj .letter,.obj .tabby,.obj .readingLight{position:absolute;height:auto;pointer-events:none}
+.obj .letter{width:32%;left:42%;top:28%;transform:rotate(-17deg);opacity:0;animation:delivery 12s ease-in-out infinite}
+@keyframes delivery{0%,58%,86%,100%{opacity:0;translate:0 0}62%,80%{opacity:1}69%{translate:9% -122%;rotate:10deg}74%{translate:4% -94%;rotate:-6deg}}
+.obj .tabby{width:40%;left:23%;top:17%;overflow:visible}
+.nap{transform-origin:62px 66px;animation:breathe 3.8s ease-in-out infinite}
+.tail{transform-origin:29px 55px;animation:tail 7s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.065)}}
+@keyframes tail{0%,54%,85%,100%{transform:rotate(0)}62%,77%{transform:rotate(15deg)}70%{transform:rotate(-5deg)}}
+.obj .readingLight{width:120%;aspect-ratio:1;top:-37%;left:-10%;background:radial-gradient(closest-side,#ffeda9a8,transparent);animation:glow 5s ease-in-out infinite}
+#foyer.paused *{animation-play-state:paused!important}
+
+.tile.mergeRing::after{content:"";pointer-events:none;position:absolute;inset:1%;border:2px solid #fff4b4;border-radius:50%;opacity:0;animation:rippleOut .38s ease-out}
+@keyframes rippleOut{0%{opacity:1;scale:.4}100%{opacity:0;scale:1.3}}
