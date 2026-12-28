@@ -78,7 +78,7 @@ function drawWings(){
    const transform='scaleX('+(dir%2?-1:1)+') skewY(-6deg)';
    html+='<div class="obj libItem'+(i===editing?' focus':'')+(flash===i?' installed':'')+'" data-object="'+i+'" data-side="'+dir+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;z-index:'+z+'">'+
     (i===editing?'<i class="turnBase"><i style="transform:rotate('+(45+90*dir)+'deg)"></i></i>':'')+
-    '<div class="pose" style="transform:'+transform+'">'+(i===76?'<i class="laneRope"></i>':sprite(chaptersArt[r],frame))+'</div>'+
+    '<div class="pose" style="transform:'+transform+'">'+styled(i,dir>=2,(i===76?'<i class="laneRope"></i>':sprite(chaptersArt[r],frame)))+linkedAccent(i,dir>=2)+'</div>'+
     (effect==='-'?'':'<i class="wingFx fx'+effect+'">'+({n:'♫',z:'z',s:'❧',g:'✦'}[effect]||'')+'</i>')+'</div>'
   }
   markup+='<div class="roomGroup" data-wing="'+r+'">'+html+'</div>'

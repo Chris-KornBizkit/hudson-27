@@ -76,7 +76,8 @@ function furnish(i,xy,art=visual[i],extra=false){
  // Match the long edge to the floor / wall slope without tipping the verticals.
  const pitch=extra?0:(back?[-.06,0,-.13,0,0,-.105]:[-.13,-.19,-.17,-.18,0,-.12,-.26,-.25,0,.075])[i];
  const artStyle='transform:scaleX('+(flip?-1:1)+') skewY('+Math.atan(pitch)+'rad) scaleY('+(back?(i===0 ? .91 : i===5 ? .93 : .96):1)+')';
- const picture=back?sprite('reverse',backs[i]):sprite('furniture',art);
+ const raw=back?sprite('reverse',backs[i]):sprite('furniture',art);
+ const picture=extra?raw:styled(i,back,raw)+linkedAccent(i,back);
  const detailArt=!extra||item===12?detail(item):'';
  const ring=i===editing&&!isWall(i)?'<div class="turnBase" aria-hidden="true"><i style="transform:rotate('+(45+heading*90)+'deg)"></i></div>':'';
  return '<div class="obj '+(i===editing?'focus ':'')+(i===9?'floor ':'')+(extra?'plant ':'')+(flash===i?'installed':'')+'" data-object="'+i+'" style="width:'+w/10.24+'%;left:'+x/10.24+'%;top:'+y/15.36+'%;z-index:'+z+'">'+ring+
@@ -151,7 +152,7 @@ function applyPlace(){
  if(draftTurn||s.turns){s.turns??=Array(10).fill(0);while(id>=s.turns.length)s.turns.push(...Array(10).fill(0));s.turns[id]=draftTurn}
  editing=-1;draft=null;flash=id;undo=null;selected=-1;save();resetScene(roomOf(id));renderAll();
  const el=document.querySelector('[data-object="'+id+'"]');if(el)burst(el,22);
- chime('win');ambience.buzz('install');if(adding)showCompletion(id);else toast("배치가 저장됐어요.")
+ chime('win');ambience.buzz('install');if(adding){playLinks(id);showCompletion(id);}else toast("배치가 저장됐어요.")
 }
 let tappedFurniture=-1,tappedArea=-1,tappedSpot=false;
 const fingers=new Map();
@@ -200,7 +201,7 @@ for(const evt of ['pointerup','pointercancel','lostpointercapture'])viewport.add
   else if(!look&&editing<0){
    if(tappedArea>=0)exploreArea(tappedArea);
    else if(tappedSpot)doTask();
-   else if(tappedFurniture>=0&&s.loc[tappedFurniture]&&!overview)beginPlace(tappedFurniture)
+   else if(tappedFurniture>=0&&s.loc[tappedFurniture]&&!overview){if(canTrace(tappedFurniture))openReference(tappedFurniture);else beginPlace(tappedFurniture)}
   }
  }
  if(!fingers.size)dragFurniture=false

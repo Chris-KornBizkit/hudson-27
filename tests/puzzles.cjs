@@ -27,7 +27,7 @@ for(let k=0;k<10;k++){
  }
 }
 for(let step=0;step<=lastStep;step++){
- s=fresh();s.step=step;s.loc=Array.from({length:chapter()},()=>[240,450]);s.bag=[41,13];s.turns=Array(10).fill(0);
+ s=fresh();delete s.reno;s.version=1;s.step=step;s.loc=Array.from({length:chapter()},()=>[240,450]);s.bag=[41,13];s.turns=Array(10).fill(0);
  assert.ok(valid(s));assert.equal(s.puzzles,undefined);
  const state=JSON.stringify(s);
  assert.ok(!finishPuzzle(-1)&&!finishPuzzle(10)&&!finishPuzzle(.5));

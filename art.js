@@ -54,6 +54,10 @@ function sprite(a,i,cls=''){
  return '<span aria-hidden="true" class="sprite '+cls+'"><i class="sheet '+a+'" style="width:'+100*r/k+'%;height:'+100*b/k+'%;background-size:'+100*w/r+'% '+100*h/b+'%;background-position:'+100*x/(w-r)+'% '+100*y/(h-b)+'%"></i></span>'
 }
 function jobIcon(i,accessory=false){
+ if(!accessory&&s.reno?.looks[i])return styleArt(i,s.reno.looks[i]);
+ return originalIcon(i,accessory)
+}
+function originalIcon(i,accessory=false){
  if(i>=20)return sprite(chaptersArt[Math.floor(i/10)-2]+(accessory?'kit':''),i%10+(accessory?24:0));
  if(i>=10)return accessory?sprite('bindery',24+i-10):sprite('salon',i-10);
  return sprite(accessory?'props':'furniture',i)

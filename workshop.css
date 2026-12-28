@@ -1,0 +1,113 @@
+/* Studio / workbench — assets are requested only by visible cards and installed finishes. */
+.customArt>i{position:relative;display:block;overflow:hidden}
+.customArt img{position:absolute;display:block;max-width:none;max-height:none;pointer-events:none}
+.obj .brunch,.obj .heirloom,.obj .displayOrder{position:absolute;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px #43200c88)}
+.obj .brunch{width:32%;height:16%;left:35%;top:33%;display:flex}
+.obj .brunch .sprite{width:45%;height:auto;margin-left:-10%}
+.obj .brunch .sprite:last-child{translate:-81% 41%;scale:1.3 .8}
+.obj .heirloom{width:19%;aspect-ratio:1;top:41%;left:62%}
+.obj .displayOrder{width:32%;aspect-ratio:1;bottom:4%;right:0}
+#manor.evening #viewport:after{position:absolute;content:'';inset:0;pointer-events:none;background:radial-gradient(ellipse at 48% 46%,#ffe49221 5%,#532c7725 42%,#09174477 95%),linear-gradient(160deg,#18256155,#ff774011 55%,#12122e3d);z-index:1}
+#manor.evening .obj>.pose>.sprite{filter:drop-shadow(0 0 3px #ffbd56a6)}
+.placehelp .styleEdit{background:#2a6f62;border-radius:12px;color:#fff8cf;padding:.58em .72em;font-size:1.1em;box-shadow:0 2px #094941;min-width:52px}
+.placehelp span:first-child{flex:1;line-height:1.3}
+#orders .recipe.multi{display:grid;grid-template-columns:repeat(3,1fr);gap:.32em;justify-items:center;flex:1;max-width:46%}
+#orders .recipe.multi .demand{width:10.1cqw;font-size:.82em}
+#orders:has(.multi){padding-block:1cqw}
+#orders .craft small{white-space:normal;display:block;line-height:1.18}
+#orders .craft>div{min-width:0}
+#orders .craft b{font-size:.94em;word-break:keep-all}
+#inspector .pinFast{width:10cqw;height:10cqw;background:#ffeab6;padding:0;border-radius:24%}
+#inspector .pinFast .sprite{width:85%}
+#inspector .iteminfo p{line-height:1.2}
+#inspector .component{width:11cqw;height:11cqw}
+.tile.held:before{content:"";position:absolute;left:8%;top:0;width:21%;height:31%;background:#3471ac;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);z-index:3}
+.workHeader,.combine,.miniNext,.roomStep,.styleHero,.pattern,.selectedOrder{border-radius:15px;background:linear-gradient(145deg,#fff6d9,#ecce96);border:1px solid #bb8b4a77;padding:10px 13px;margin:0 0 10px}
+.workHeader,.combine,.roomStep,.pattern,.quickPins,.planRow{display:flex;gap:11px;align-items:center}
+.workHeader>.sprite{width:22%;filter:drop-shadow(0 3px 2px #5c391644)}
+.workHeader h3{margin:2px 0;font-size:19px}
+.workHeader p,.dialogbody .micro,.miniNext p{font-size:12px;line-height:1.4}
+.workHeader small,.combine small,.swatch small,.method small,.pattern b,.layoutGrid small{font-size:12px;display:block;line-height:1.4;color:#80532a}
+.dialogbody .storyStamp,.smallNote{background:#e1ead0;color:#275749;border-radius:12px;padding:9px 11px;margin:9px auto;font-weight:700}
+.roomStep{padding:7px;justify-content:space-between;text-align:center}
+.roomStep button{padding:7px;min-width:36px}
+.roomStep svg{width:18px;height:18px}
+.roomStep b{font-size:15px;line-height:1.3}
+.styleHero{display:grid;place-items:center;background:radial-gradient(#fff7e0,#dfc59c);padding:14px}
+.styleHero>.sprite{width:min(39dvh,72%,230px);filter:drop-shadow(0 5px 4px #713a153d)}
+.finishes,.layoutGrid,.buildChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.swatch,.method,.layoutGrid>div{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 5px;gap:6px;white-space:normal;text-align:center;min-width:0;border:1px solid #b0854e77;border-radius:13px;background:#fff4d9;color:#563616}
+.swatch>.sprite,.layoutGrid .sprite{width:90%;max-width:115px}
+.swatch b,.layoutGrid b,.method b{font-size:13px;line-height:1.3}
+.swatch b{font-family:Georgia,serif}
+.swatch.chosen,.method.chosen{background:#e3f3da;box-shadow:inset 0 0 0 2px #197057;border-color:#197057;color:#144638}
+.swatch.chosen:before{content:'✓';background:#197057;color:#fff8d7;position:absolute;right:-4px;top:-6px;font-size:13px;line-height:22px;width:22px;border-radius:50%;z-index:1}
+.buildChoices{grid-template-columns:1fr 1fr}
+.component{display:inline-block;width:64px;aspect-ratio:1;position:relative;flex:none;overflow:hidden;vertical-align:middle;border-radius:16%;background-color:#fff3d5;box-shadow:0 1px 2px #653a1a60}
+.component>img{position:absolute;max-width:none;max-height:none;width:500%;height:400%}
+.combine{padding:10px;justify-content:center;background:#f6e4b6}
+.combine button{flex:0 1 25%;display:flex;flex-direction:column;white-space:normal;gap:4px}
+.combine button .sprite{width:44px;max-width:100%}
+.combine button.missing{opacity:.65}
+.combine .obtained small{color:#177445}
+.combine>div{flex:1;text-align:center}
+.combine b{font-size:15px;display:block;line-height:1.26}
+.combine button small{font-size:11px}
+.miniNext{margin:10px 0}
+.pattern,.quickPins{justify-content:center;flex-wrap:wrap;gap:6px}
+.pattern{margin:9px 0 5px;background:#ffeecd}
+.pattern>.reference{color:inherit;white-space:normal;flex:1;min-width:61px;text-align:center}
+.pattern .sprite{width:46px}
+.pattern b{font-size:11px}
+.quickPins{margin:10px 0}
+.quickPins button,.planRow button:not(.line){font-size:12px;padding:8px 10px;min-height:36px}
+.quickPins .sprite{width:28px;margin-right:5px}
+.marked{background:#286f62;color:#fff6d8;border-radius:11px}
+.planRow .line{flex:1}
+.planRow .line>.sprite{width:39px}
+.planRow button:last-child{flex:none}
+.planRow .line b{font-size:14px}
+#dialog .actions{flex-wrap:wrap}
+@media(max-width:380px){.pattern .sprite{width:36px}.workHeader h3{font-size:17px}.swatch b,.swatch small{font-size:11px}.finishes{gap:4px}.placehelp{font-size:.8em}.dialogbody .actions button{padding-inline:10px}.combine{gap:4px}.combine .component{width:50px}.buildrow b{word-break:keep-all}}
+
+.miniNext{display:flow-root}
+.miniNext .component{float:left;margin:0 10px 0 0;width:50px}
+.combine>div .component{width:50px;margin-bottom:3px}
+.component img{pointer-events:none}
+
+.pattern>.reference{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pattern>.reference b{word-break:keep-all}
+.combine.canDrag button{touch-action:none;cursor:grab;align-items:center}
+.combine.canDrag .lifted{position:relative;z-index:3;pointer-events:auto;filter:drop-shadow(0 4px 4px #70390666);opacity:.85}
+.combine.canDrag .socket{outline:2px solid #278957;border-radius:12px;background:#cbe990;box-shadow:0 0 12px #fccc32}
+.combine .obtained,.combine .missing{align-items:center}
+.combine .obtained img{-webkit-user-drag:none;pointer-events:none}
+.assemblyScene{position:relative;display:grid;place-items:center;overflow:hidden;min-height:130px}
+.assemblyScene>.sprite{width:124px}
+.assemblyScene>i{position:absolute;inset:50% auto auto 50%;width:46px;height:46px;margin:-23px;opacity:0}
+.assemblyScene>i :is(.sprite,.component){width:100%}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.noMotion) .assemblyScene>i{animation:assembleToCenter .59s ease-in-out var(--at) both}
+ body:not(.noMotion) .assemblyScene>.sprite{animation:revealAssembly .45s ease-out var(--pause) both}
+ body:not(.noMotion) .combine>.component{animation:revealAssembly .32s ease-out}
+}
+@keyframes assembleToCenter{0%{transform:translate(var(--x),var(--y)) scale(.65);opacity:0}25%{transform:translate(var(--x),var(--y));opacity:1}75%{opacity:1}100%{transform:scale(.7);opacity:0}}
+@keyframes revealAssembly{0%{scale:.58;opacity:0}70%{scale:1.09;opacity:1}100%{scale:1}}
+
+#viewport{isolation:isolate}
+#sceneHeader .identity h1{font-size:min(1.43em,4.45cqw)}
+#sceneHeader .identity small{font-size:min(.64em,2.5cqw)}
+.dialogbody:has(.styleHero)>.finishes+p+.actions{position:sticky;bottom:0;z-index:2;padding:6px 0 8px;background:#fff1d3}
+@media(max-height:790px){
+ .styleHero{padding:8px}
+ .styleHero>.sprite{width:min(21dvh,65%,180px)}
+ .finishes{margin:6px 0}
+ .finishes .sprite{width:79%}
+ .dialogbody:has(.styleHero) h3{margin-top:0}
+ .dialogbody:has(.styleHero) p{font-size:12px}
+ .dialogbody:has(.styleHero) .swatch{gap:4px;padding:6px 3px}
+}
+@media(max-width:370px){
+ #sceneHeader #mapStats{gap:1em}
+ #sceneHeader .identity h1{font-size:4.06cqw}
+}

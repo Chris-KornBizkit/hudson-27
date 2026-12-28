@@ -47,7 +47,7 @@ function salonFurniture(i,pos){
  return '<div data-object="'+i+'" class="obj libItem '+(i===editing?'focus ':'')+(flash===i?'installed':'')+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;z-index:'+z+'">'+
  (i===19?'<div class="hatch '+(angle?'eastWall':'westWall')+'"><i></i></div>':'')+
  (i===editing?'<i class="turnBase"><i style="transform:rotate('+(45+angle*90)+'deg)"></i></i>':'')+
- '<div class="pose" style="transform:'+tilt+'">'+sprite('salon',back?rearArt[i]:i-10)+ornament+'</div></div>'
+ '<div class="pose" style="transform:'+tilt+'">'+styled(i,back,sprite('salon',back?rearArt[i]:i-10))+linkedAccent(i,back)+ornament+'</div></div>'
 }
 function stockBooks(){
  const level=Math.max(0,Math.min(9,chapter()-11));

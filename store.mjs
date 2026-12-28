@@ -78,7 +78,10 @@ export function publish(slot) {
     if (user()?.uid !== uid) throw Error("account");
     if (remote.raw === raw) return remote;
     const conflict = remote.revision !== revision;
-    if (conflict || replace) {
+    // A first 2.0 write archives the exact server record in this transaction.
+    const before = JSON.parse(remote.raw).version, after = JSON.parse(raw).version;
+    if (!conflict && before === 2 && after === 1) throw Error("invalid");
+    if (conflict || replace || (before === 1 && after === 2)) {
       const old = await tx.get(archive);
       const prior = conflict ? raw : remote.raw;
       if (old.exists() && old.data().raw !== prior) throw Error("conflict");

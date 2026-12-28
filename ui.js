@@ -76,14 +76,16 @@ function puzzleOffer(i){
 
 function showCompletion(i){
  const j=jobs[i];popup(i===9?'Foyer & Hall Complete':i%10===9?areas[roomOf(i)][0]+' Complete':'Chapter '+(i+1)+' Complete',
- '<div class="center"><div class="bigItem">'+jobIcon(i)+'</div><h3>'+j[1]+'</h3></div>'+talk(j[4],j[6])+
+ '<div class="center">'+assemblyScene(i)+'<h3>'+j[1]+'</h3></div>'+talk(j[4],j[6])+
+ (projectAt(i)?'<p class="storyStamp">'+projects[i].story+'.</p>':'')+
  '<div class="loot">'+coin()+' +'+FINISH_BONUS.coins+' &nbsp; '+bolt()+' +'+FINISH_BONUS.energy+'</div>'+
  ([1,3,5,7].includes(i)?'<p class="center">다음 구역의 이삿짐이 도착했어요. 빈칸에 놓인 상자 옆에서 합쳐 보세요.</p>':'')+
  (i===9?'<h3 class="center">Staff Quarters · 10 / 100</h3><p class="center">왼쪽 서재와 응접실이 열렸어요. 새 생산기로 책과 가죽을 만들어 보세요.</p>':'')+
  (i===19?'<p class="center">20 / 100 · 레코드 파티가 열렸습니다.</p>':'')+
+ (i===99?actions(btn('revisit:99','열 구역 점등식 보기','gold')):'')+
  (i%10===9?puzzleOffer(i):actions(btn('admire','View '+areas[roomOf(i)][1],'soft'),btn('chapterTalk:'+(i+1),'Start Ch. '+(i+2),'mainBtn'))))
 }
-function mapState(){return [s.step,s.pending,editing,overview,look,s.motion,desktop(),ready(),s.decor.join(),s.loc.join(),s.turns?.join()].join('|')}
+function mapState(){return [s.step,s.pending,editing,overview,look,s.motion,desktop(),ready(),s.decor.join(),s.loc.join(),s.turns?.join(),s.reno.looks.join(),s.reno.orders.join(),s.reno.night,s.reno.joined,s.reno.choice].join('|')}
 function renderMap(){
  renderMap.last=mapState();
  const c=chapter(),j=job(),done=complete();
@@ -93,11 +95,11 @@ function renderMap(){
  let card='';
  if(editing>=0){
  const help=editing===14?'난로 앞에서 위치와 방향을 맞추세요.':editing>=18&&editing<20?'Rotate로 벽을 바꾸고 끌어서 옮기세요.':editing===7?'Rotate를 누르면 창문과 문이 자리를 바꿔요.':isWall(editing)?'Rotate로 벽을 바꾸고 끌어서 조절하세요.':'끌어서 옮기고 Rotate로 방향을 맞추세요.';
- card='<div class="placehelp"><span>'+help+'</span><span id="turnCount" aria-live="polite">'+turnLabel()+'</span></div><div class="editbar">'+
+ card='<div class="placehelp"><span>'+help+'</span>'+btn('finish:'+editing,'Style','styleEdit')+'<span id="turnCount" aria-live="polite">'+turnLabel()+'</span></div><div class="editbar">'+
  btn('cancel','Cancel','soft')+btn('rotate',svg('turn')+'Rotate','turnBtn','Rotate')+btn('resetPos','Reset','soft')+btn('place',s.loc[editing]?'Save':'Place','mainBtn')+'</div>'
  }else{
  const say=done?latestEvent()[7]:s.pending?'조립이 끝났어요. 이제 자리를 잡아 볼까요?':s.step%2?'소품이 완성됐어요. 이제 가구를 만들 부품을 모아 주세요.':j[5];
- card=talk(done?0:j[4],say)+'<div class="buildrow">'+(done?sprite('tools',11):jobIcon(c,s.step%2===0))+'<div><small>'+(done?jobs.length+' of '+jobs.length+' Installed':'Ch. '+(c+1)+' · '+(s.pending?'Placement':s.step%2?'Furniture':'Accessory'))+'</small><b>'+(done?areas[workArea()][0]:j[s.step%2])+'</b></div>'+
+ card=talk(done?0:j[4],say)+'<div class="buildrow">'+(done?sprite('tools',11):jobIcon(c,!bundle()&&s.step%2===0))+'<div><small>'+(done?jobs.length+' of '+jobs.length+' Installed':'Ch. '+(c+1)+' · '+(s.pending?'Placement':bundle()?'Set':s.step%2?'Furniture':'Accessory'))+'</small><b>'+(done?areas[workArea()][0]:j[bundle()?1:s.step%2])+'</b></div>'+
  btn(done?'event:'+(workArea()-2):'task',done?'Finale':s.pending?'Place':ready()?(s.step%2?'Build':'Craft'):desktop()?'Recipe':'Merge','mainBtn')+'</div>'
  }
  $('mapTask').innerHTML='<div class="location">'+(editing>=0?jobs[editing][1]:'Staff Quarters &nbsp; · &nbsp; '+(roomProgress())+'/10')+'</div><div class="mapcard wood">'+card+'</div>';
@@ -106,9 +108,9 @@ function renderMap(){
 function renderTop(){
  $('head').innerHTML=btn('album',face(job()?.[4]??0)+'<span><b>'+(complete()?'Done':'Ch. '+(chapter()+1))+'</b><span class="caption">'+(roomProgress())+'/10</span></span>','profile')+stats()+btn('settings',svg('gear'),'round','Settings');
  const j=job();
- let left=complete()?sprite('tools',11)+'<div><b>'+activeName()+' Complete</b><small>Free Play</small></div>':jobIcon(chapter(),s.step%2===0)+'<div><small>'+(s.pending?'Ready to Place':s.step%2?'2/2 · Furniture':'1/2 · Accessory')+'</small><b>'+j[s.step%2]+'</b><span class="reward">'+coin()+'+'+(s.step%2?FINISH_BONUS.coins:PROP_BONUS.coins)+' '+bolt()+'+'+(s.step%2?FINISH_BONUS.energy:PROP_BONUS.energy)+'</span></div>';
+ let left=complete()?sprite('tools',11)+'<div><b>'+activeName()+' Complete</b><small>Free Play</small></div>':jobIcon(chapter(),!bundle()&&s.step%2===0)+'<div><small>'+(s.pending?'Ready to Place':!project()?'기존 제작식':bundle()?'한 번에 완성':project().type==='P'?'공법 선택 ›':s.step%2?(s.reno.joined?'조립 완료':joinName()+' ›'):'1/2 · '+processNames[project().type])+'</small><b>'+j[bundle()?1:s.step%2]+'</b><span class="reward">'+coin()+'+'+(bundle()?16:s.step%2?FINISH_BONUS.coins:PROP_BONUS.coins)+' '+bolt()+'+'+(bundle()?6:s.step%2?FINISH_BONUS.energy:PROP_BONUS.energy)+'</span></div>';
  const order=complete()?btn('home','Estate','mainBtn'):s.pending?btn('task','Place','mainBtn'):ready()?btn('task',svg('check')+(s.step%2?'Build':'Craft'),'mainBtn'):needs().map(t=>btn('chain:'+t,piece(t)+level(t)+(count(t)?svg('check').replace('<svg','<svg class="tick"'):''),'demand '+(count(t)?'got':''),getName(t)+' · Merge Chain')).join('');
- $('orders').innerHTML=btn('recipe',left,'craft')+'<div class="recipe">'+order+'</div>'; $('orders').className='wood'
+ $('orders').innerHTML=btn('recipe',left,'craft')+'<div class="recipe'+(needs().length>3&&!ready()?' multi':'')+'">'+order+'</div>'; $('orders').className='wood'
 }
 const web='<svg class="webbing" viewBox="0 0 50 50" stroke="currentColor" stroke-width="1.1" fill="none"><path d="M1 1l9 48M1 1l32 47M1 1l48 31M1 1l48 9M2 15Q8 12 9 11Q11 9 14 8L15 2M5 26Q13 21 15 21Q18 15 23 15Q24 8 28 6M7 39Q16 31 23 33Q25 25 34 23Q32 14 41 9M46 35L49 49 35 46"/></svg>';
 // The four tools above the grid don't occupy or replace a saved board cell.
@@ -143,7 +145,7 @@ function useStation(k){
  if(!hasLibrary()||k<5||k>=makers.length||!Number.isInteger(k))return;
  if(chapter()+1<sourceChapters[k]){toast('Ch. '+sourceChapters[k]+'에서 열립니다.');return}
  const before=snapshot(),result=spawn(3,k);
- if(result.wait!==undefined)return popup(makers[k],'<div class="bigItem">'+piece(100+k)+'</div><p>잠시 후 다시 사용할 수 있어요.</p>'+actions(btn('close','Wait','soft'),btn('speed:'+k,'3 coins · Skip','gold')));
+ if(result.wait!==undefined)return finishStation(k);
  if(result.fail)return toast(result.fail);
  if(result.energy)return energy();
  undo=before;selected=-1;changed([result.to]);launch(sourceElement(k)||stations,result.to,result.t);chime('pop')
@@ -158,7 +160,7 @@ function renderGrid(pops=[]){
  content=piece(t)+(rest?'<span class="timer" data-cool="'+(t-100)+'">'+ms(rest-Date.now())+'s</span>':bolt());
  }else if(t===200){cl+=' box';content=piece(t)}
  else if(t<0){cl+=' web';content=piece(t)+web+level(t);nm+=' · Cobweb'}
- else {if(needs().includes(t)&&!s.pending)cl+=' needed';content=piece(t)+(part(t)?level(t)+(needs().includes(t)&&!s.pending?svg('check').replace('<svg','<svg class="match"'):''):'')}
+ else {if(needs().includes(t)&&!s.pending)cl+=' needed';if(s.reno.keep.includes(t))cl+=' held';content=piece(t)+(part(t)?level(t)+(needs().includes(t)&&!s.pending?svg('check').replace('<svg','<svg class="match"'):''):'')}
  }
  if(pops.includes(i))cl+=' pop';
  return '<button class="'+cl+'" data-idx="'+i+'" aria-label="'+nm+'" title="'+nm+'">'+content+'</button>'
@@ -193,6 +195,7 @@ function updateSelection(){
  else if(t===200){tip='바로 옆이나 대각선 칸에서 합치면 상자가 열려요.'}
  }
  $('inspector').innerHTML=art+'<div class="iteminfo"><b>'+head+'</b><p>'+tip+'</p></div>'+menu;
+ benchTip(t);
  $('belt').innerHTML=btn('home',sprite('tools',11)+(activeName()),'onlyMobile')+btn('bag',sprite('tools',10)+'Bag<sup>'+s.bag.length+'</sup>')+btn('album',journalIcon()+'Journal')+btn('undo',svg('undo')+'Undo',undo?'':'inactive')+btn('shop',shopIcon()+'Shop')+(desktop()?btn('help',svg('help')+'Help'):'');
  if(!selectedItem()&&!ready()&&!s.pending&&s.motion)hintTimer=setTimeout(hint, s.merges?5500:850)
 }
@@ -225,7 +228,7 @@ function renderAll(pops=[]){
 function changed(pops=[]){save();renderAll(pops)}
 function goWork(){closeDialog();if(editing>=0)editing=-1;look=false;setPage('board');renderAll()}
 function goHome(view=false){closeDialog();editing=-1;overview=false;look=view;setPage('map');resetScene();renderMap()}
-function doTask(){
+function doTask(confirm=false){
  closeDialog();
  if(editing>=0){toast('가구 설치를 마치거나 취소해 주세요.');return}
  if(complete()){goWork();return}
@@ -233,7 +236,8 @@ function doTask(){
  if(!ready()){
  if(desktop())showRecipe();else goWork();return
  }
- selected=-1;undo=null;const c=chapter();submit();changed();chime('win');ambience.buzz('craft');
+ if(!confirm&&(canJoin()||s.step%2&&project()?.links.length&&!s.reno.traced))return bench();
+ selected=-1;undo=null;const c=chapter();if(!submit())return;changed();chime('win');ambience.buzz('craft');
  if(s.pending)beginPlace(c);
  else{
  const j=jobs[c];
@@ -242,7 +246,7 @@ function doTask(){
 }
 
 function showRecipe(){
- if(complete())return album();
+ if(complete())return album();if(bench())return;
  const j=job(),c=chapter();
  popup('Ch. '+(c+1)+' · '+j[s.step%2],talk(j[4],s.pending?'가구를 놓을 자리를 고르세요.':j[5])+
  '<div class="bigItem">'+jobIcon(c,s.step%2===0)+'</div>'+
@@ -252,11 +256,14 @@ function showRecipe(){
 function chain(t){
  let k=group(t),base=baseFor(k);
  popup(family[k]+' Merge Chain','<p>같은 단계 두 개를 합치면 한 단계 올라가요. 가방 속 부품도 제작할 때 함께 쓰입니다.</p>'+
+ line('protect:'+t,piece(t),getName(t),'합치거나 판매하기 전 확인',s.reno.keep.includes(t)?'해제':'예약')+
  line('find:'+k,piece(100+k),makers[k],"번개 한 개로 "+names[k][0]+" 생산",'Find')+
  names[k].map((name,i)=>{const n=base+i+1;return line('find:'+k,piece(n),'Lv. '+(i+1)+' · '+name,i?names[k][i-1]+' × 2':makers[k],count(n)?'×'+count(n):(needs().includes(n)?'Needed':s.seen.includes(n)?'Found':''),n===t?'sel':'')}).join('')+actions(btn('work','Board','soft'),btn('find:'+k,'Find Source','mainBtn')))
 }
 function album(){
  popup('Estate Journal','<h3>Staff Quarters · '+chapter()+'/'+jobs.length+'</h3><p>Merges '+s.merges+' &nbsp; | &nbsp; Items '+s.seen.length+'/'+names.flat().length+'</p><div class="progress" style="margin:8px 0 12px"><i style="width:'+chapter()*100/jobs.length+'%"></i></div>'+
+ line('bookParts:'+workArea(),journalIcon(),'Projects','맞춤 부품과 완성품 연계','View')+
+ line('studio:'+workArea(),shopIcon(),'Design Studio','가구 마감 · 조명 · 배치','Open')+
  line('miniHub',journalIcon(),'Mini Games · '+puzzleTotal()+' / 10','구역별 퍼즐과 첫 성공 보상',svg('right'))+
  (hasLibrary()?line('chapterTalk:10',jobIcon(10),'Library & Salon','서재 입주 이야기','Ch. 11'):'')+
  (chapter()>=20?line('party',jobIcon(16),'Record Party','서재의 숨은 통로 열기','Replay'):'')+
@@ -273,6 +280,7 @@ function showBag(){
 }
 function shop(){
  popup('Estate Shop','<p>Coins &nbsp; '+coin()+' '+s.coins+'</p><p>다섯 번 합칠 때마다 동전 두 개를 받아요. 구입한 장식은 현관에 바로 놓입니다.</p>'+
+ line('studio:'+(overview?workArea():game.classList.contains('board')?workArea():region),shopIcon(),'Design Studio','가구 3종 · 저녁 조명 · 배치 · 전시',svg('right'))+
  decorNames.map((n,i)=>line('decor:'+i,sprite('furniture',visual[10+i]),n,s.decor[i]?'In the foyer':'Foyer decor',s.decor[i]?'Remove':coin()+' '+(s.extra&(1<<i)?'Place':25+i*10))).join('')+
  line('energy',piece(202),'Refill Energy','매 20초마다 한 개씩 자연 회복','Open')+
  line('bag',sprite('tools',10),'Bag',s.capacity+' slots','Open')+
@@ -291,6 +299,7 @@ function settings(){
  line('sound',sprite('tools',9),'Sound FX','합성 및 설치 소리',s.muted?'Off':'On')+
  line('motion',sprite('furniture',10),'Animation','오프닝, 저택과 머지 애니메이션',s.motion?'On':'Off')+
  line('help',journalIcon(),'How to Play','합성, 물건 보관, 배치','View')+
+ line('backupV1',journalIcon(),'Before 2.0','이 기기의 업데이트 전 기록','View')+
  '<h3>Game Saves</h3><p>'+(saveError||'Google 로그인 시 계정에 자동 저장합니다. 파일 백업은 따로 보관할 수 있어요.')+'</p>'+
  actions(btn('export','Export','soft'),btn('import','Import','soft'))+
  '<input type="file" hidden id="file" accept=".json,application/json">'+actions(btn('close','Continue','mainBtn')));
@@ -328,7 +337,7 @@ function boardTap(i){
  if(maker(t)){
  const before=snapshot(),r=spawn(i),k=t-100;
  if(r.fail)return toast(r.fail);if(r.energy)return energy();
- if(r.wait!==undefined)return popup(makers[k],'<div class="bigItem">'+piece(t)+'</div><p>잠시 쉬고 있어요. '+ms(s.cool[k]-Date.now())+'초 뒤에 다시 사용할 수 있습니다. 동전 3개로 바로 준비할 수도 있어요.</p>'+actions(btn('close','Wait','soft'),btn('speed:'+k,coin()+' 3 · Skip','gold')));
+ if(r.wait!==undefined)return finishStation(k);
  undo=before;selected=i;changed([r.to]);launch(i,r.to,r.t);chime('pop');return
  }
  if(t>200&&t<=204){
@@ -339,8 +348,10 @@ function boardTap(i){
  if(a>=0&&s.board[a]<0&&t===-s.board[a]){dropItem(i,a,false);return}
  selected=t?i:-1;updateSelection();
 }
-function dropItem(a,b,swap=true){
+function dropItem(a,b,swap=true,confirmed=false){
  if(!part(s.board[a])||a===b||b<0)return;
+ if(!confirmed&&s.reno.keep.includes(s.board[a])&&Math.abs(s.board[b])===s.board[a]&&part(s.board[a]+1))
+  return confirmBuy('mergeAnyway',a*SIZE+b,'예약한 '+getName(s.board[a])+' 재료를 합칠까요?');
  const before=snapshot(),target=s.board[b],r=merge(a,b);
  if(r){
  selected=-1;undo=before;changed([b,...r.opened]);burst(grid.children[b]);chime('merge');ambience.buzz('merge');if(s.motion)grid.children[b].classList.add('mergeRing');
@@ -385,6 +396,7 @@ grid.addEventListener('click',e=>{if(e.detail===0&&e.target.closest('[data-idx]'
 
 function act(action){
  const [id,str]=action.split(':'),n=Number(str),t=selectedItem();
+ if(workshopAction(id,n))return;
  switch(id){
  case 'close':closeDialog();break;
  case 'account':accounts.menu();break;
@@ -419,9 +431,9 @@ function act(action){
  case 'import':$('file').click();break;
  case 'restore':
  if(!valid(loadCandidate))return;
- s=loadCandidate;loadCandidate=null;undo=null;selected=-1;refresh();save(true);goHome();renderAll();break;
+ s=upgradeGame(loadCandidate);loadCandidate=null;undo=null;selected=-1;refresh();save(true);goHome();renderAll();break;
  case 'home':goHome();break;
- case 'admire':goHome(true);break;
+ case 'admire':goHome(true);playLinks(chapter()-1);break;
  case 'work':goWork();break;
  case 'estate':showEstate(!overview);break;
  case 'areaIndex':chapterIndex();break;
@@ -440,7 +452,7 @@ function act(action){
  case 'energy':energy();break;
  case 'task':doTask();break;
  case 'recipe':showRecipe();break;
- case 'peek':popup('Ch. '+(n+1)+' · '+jobs[n][1],'<div class="bigItem">'+jobIcon(n)+'</div>'+talk(jobs[n][4],jobs[n][5])+'<h3>'+jobs[n][0]+'</h3><p>'+jobs[n][2].map(getName).join(' + ')+'</p><h3>'+jobs[n][1]+'</h3><p>'+jobs[n][3].map(getName).join(' + ')+'</p>'+actions(btn('album','Journal','soft')));break;
+ case 'peek':guideAt(n);break;
  case 'album':album();break;
  case 'book':popup('Item Guide',makers.map((m,k)=>line('chain:'+(baseFor(k)+1),piece(100+k),m,names[k].join(' → '),s.seen.filter(t=>group(t)===k).length+'/'+names[k].length)).join('')+actions(btn('work','Board','mainBtn')));break;
  case 'chain':chain(n);break;
@@ -475,7 +487,7 @@ function act(action){
  if(s.capacity>=12)return;
  if(s.coins<20){closeDialog();toast('동전 20개가 필요해요.');break}
  s.capacity++;s.coins-=20;undo=null;changed();showBag();break;
- case 'sell':if(part(t))popup('Sell Item','<div class="bigItem">'+piece(t)+'</div><p class="center">'+getName(t)+' · '+price(t)+' coins</p>'+actions(btn('close','Cancel','soft'),btn('confirmSale','Sell','red')));break;
+ case 'sell':if(part(t))popup('Sell Item',(s.reno.keep.includes(t)?'<p class="storyStamp">예약한 재료입니다. 판매할까요?</p>':'')+'<div class="bigItem">'+piece(t)+'</div><p class="center">'+getName(t)+' · '+price(t)+' coins</p>'+actions(btn('close','Cancel','soft'),btn('confirmSale','Sell','red')));break;
  case 'confirmSale':
  if(part(t)){undo=snapshot();s.coins+=price(t);s.board[selected]=0;selected=-1;closeDialog();changed();chime('claim')}break;
  case 'undo':

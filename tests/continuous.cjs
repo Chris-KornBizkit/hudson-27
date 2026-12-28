@@ -4,7 +4,8 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const path=require("node:path");
 const assert=require("node:assert/strict");
-const context=vm.createContext({window:{matchMedia:()=>({matches:false})},assert,console});
+for(const alternate of [false,true]){
+const context=vm.createContext({alternate,window:{matchMedia:()=>({matches:false})},assert,console});
 vm.runInContext(fs.readFileSync(path.join(__dirname,"../engine.js"),"utf8"),context);
 vm.runInContext(`
 let time=Date.now();Date.now=()=>time;
@@ -13,7 +14,8 @@ const copy=()=>{const saved=JSON.stringify(s); s=JSON.parse(saved);assert.ok(val
 const usedKits=new Set();
 for(let i=0;i<jobs.length;i++){
  const before=s.loc.map(p=>p.slice());
- for(let phase=0;phase<2;phase++){
+ if(alternate&&project().type==='P')assert.ok(chooseBuild(1));
+ for(let phase=0;phase<2&&!s.pending;phase++){
   assert.equal(s.step,2*i+phase);
   for(const goal of [...needs()].sort((a,b)=>b-a)){
    const k=group(goal),base=baseFor(k);usedKits.add(k);
@@ -50,5 +52,8 @@ for(let i=0;i<jobs.length;i++){
 }
 assert.ok(complete());
 assert.equal(usedKits.size,makers.length);
-console.log('PASS',jobs.length,'chapters,',s.merges,'merges,',makers.length,'sources, 3 saves per chapter');
+assert.equal(s.reno.paths,alternate?1023:0);
+if(!alternate)assert.equal(s.merges,1984);
+console.log('PASS',alternate?'alternate':'standard',jobs.length,'chapters,',s.merges,'merges,',makers.length,'sources, round trips at every submit and install');
 `,context,{timeout:10000});
+}

@@ -59,11 +59,20 @@ const accounts=(()=>{
  function detach(){
   epoch++;clearTimeout(sendTimer);clearTimeout(backoffTimer);watchStop?.();watchStop=null;session=null;history=[];
  }
+ function archiveV1(uid,record){
+  const k=key(uid)+'.pre2';
+  if(record&&!read(k)&&stateOf(record).version===1)put(k,JSON.stringify({raw:record.raw,synced:Date.now()}))
+ }
+ function writeVersion(record){
+  const x=stateOf(record);
+  return x.version===1?JSON.stringify(upgradeGame(x)):record.raw
+ }
  function replaceBoard(record,reset=false){
   const x=stateOf(record);
   if(drag){drag.ghost?.remove();drag=null}
   selected=-1;undo=null;loadCandidate=null;flash=-1;editing=-1;draft=null;
-  s=x;refresh();closeDialog();if(reset)goHome();
+  if(x.version===1)archiveV1(session.uid,record);
+  s=upgradeGame(x);refresh();closeDialog();if(reset)goHome();
   renderAll()
  }
  function start(uid,record){
@@ -116,7 +125,7 @@ const accounts=(()=>{
   clearTimeout(sendTimer);c.sending=true;c.started=0;
   const base=c.record;
   try{
-   const reply=await api.publish({uid:c.uid,name:device,raw:base.raw,revision:base.revision,draft:base.draft,replace:base.replace});
+   const reply=await api.publish({uid:c.uid,name:device,raw:writeVersion(base),revision:base.revision,draft:base.draft,replace:base.replace});
    if(!here(c))return;
    stateOf(reply);
    if(reply.conflict){
@@ -174,8 +183,9 @@ const accounts=(()=>{
   let saved;
   gate('Loading Your Save','이 계정의 최신 진행을 가져오고 있어요.');
   try{
-   saved=cache(uid);
+   saved=cache(uid);archiveV1(uid,saved);
    const visitor=interactive?cache(null):null;
+   if(visitor)archiveV1(null,visitor);
    const seed=saved||visitor||freshRecord(fresh());
    let remote=await api.initialize(uid,device,seed.raw);
    if(!owns())return;
@@ -183,15 +193,15 @@ const accounts=(()=>{
    // Prefer the furthest web game on a device's first link. A conflicting
    // account save is archived transactionally before the replacement.
    if(!saved&&visitor&&rank(stateOf(visitor))>rank(stateOf(remote))){
-    remote=await api.publish({uid,name:device,raw:visitor.raw,revision:remote.revision,draft:crypto.randomUUID(),replace:true});
+    remote=await api.publish({uid,name:device,raw:writeVersion(visitor),revision:remote.revision,draft:crypto.randomUUID(),replace:true});
     if(!owns())return;
     stateOf(remote)
    }
    const keep=saved?.dirty&&saved.raw!==remote.raw;
    const init=keep?saved:{revision:remote.revision,raw:remote.raw,dirty:false};
    start(uid,init);
-   if(visitor&&remote.raw===visitor.raw){
-    try{if(cache(uid)?.raw===visitor.raw&&cache(null)?.raw===visitor.raw)localStorage.removeItem(guestKey)}catch{}
+   if(visitor&&(remote.raw===visitor.raw||remote.raw===writeVersion(visitor))){
+    try{if(cache(uid)?.raw===remote.raw&&cache(null)?.raw===visitor.raw)localStorage.removeItem(guestKey)}catch{}
    }
    if(keep){note('이 기기의 진행을 동기화하고 있어요.');schedule(session,20)}
    watch(session)
@@ -208,7 +218,7 @@ const accounts=(()=>{
   gate('Connecting…','Google 계정 연결을 준비하고 있어요.');
   const slow=setTimeout(()=>{if(token===epoch&&entry.open)gate('Still Connecting…','다시 연결하거나 로그인 없이 시작할 수 있어요.','retry')},9000);
   try{
-   api=await import('./store.mjs?v=1');await api.ready();
+   api=await import('./store.mjs?v=2');await api.ready();
    if(token!==epoch)return;
    if(!authStop)authStop=api.observe(user=>{
     if(busy||connecting||!authStop)return;
@@ -262,6 +272,7 @@ const accounts=(()=>{
   try{history=await api.list(c.uid)}catch{history=[];msg='서버에 연결할 수 없어 이 기기의 기록만 표시합니다.'}
   if(!here(c)||!target?.isConnected||!dialog.open)return;
   if(saved)history.unshift(JSON.parse(saved));
+  const prior=read(key(c.uid)+'.pre2');if(prior)history.unshift(JSON.parse(prior));
   const seen=new Set();
   history=history.filter(x=>{try{parse(x.raw);if(seen.has(x.raw))return false;seen.add(x.raw);return true}catch{return false}}).sort((a,b)=>b.synced-a.synced);
   popup('Save Archive','<p>'+msg+(history.length?'기록을 선택한 뒤 교체 여부를 결정할 수 있어요.':'따로 보관된 기록이 없어요.')+'</p>'+
@@ -286,5 +297,10 @@ const accounts=(()=>{
  window.addEventListener('online',()=>resume(session));
  window.addEventListener('offline',()=>{if(active())note('오프라인 · 기기에 저장 후 연결을 기다립니다.',true)});
  if(read(modeKey)==='guest')useGuest();else connect();
- return {active,persist,menu,settingsRow,now,logout,archives,pick}
+ function backupV1(){
+  const raw=session&&read(key(session.uid)+".pre2");if(!raw)return toast("이 기기에 이전 버전 사본이 없습니다.");
+  loadCandidate=parse(JSON.parse(raw).raw);
+  popup("Before 2.0","<p>업데이트 전 "+title(loadCandidate)+" 기록을 복원할까요? 현재 기록은 별도로 보관하며, 로그인한 경우 계정의 진행이 교체됩니다.</p>"+actions(btn("close","Cancel","soft"),btn("restore","Restore","red")))
+ }
+ return {active,backupV1,persist,menu,settingsRow,now,logout,archives,pick}
 })();

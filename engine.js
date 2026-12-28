@@ -1,6 +1,6 @@
 "use strict";
 // Hudson 27. Independent material families. The units digit is the tier.
-const RELEASE="1.9.0";
+const RELEASE="2.0.0";
 const WIDTH=7, SIZE=56, CAP=50, REFILL=20000, REST=8000, BURST=12;
 const PROP_BONUS={coins:4,energy:2}, FINISH_BONUS={coins:12,energy:4};
 const names=[
@@ -174,8 +174,234 @@ function getName(n){
  if(n>=200&&n<=204)return special[n-200];
  return part(n)?names[group(n)][n%10-1]:"Empty";
 }
+// 2.0 — the old table remains available for a chapter already in progress.
+const projects=[
+{"type":"T","links":[],"left":[2,12],"right":[3,13],"alt":[],"parts":["서랍 앞판"],"master":0,"story":"열쇠가 황동 접시로 떨어지고 아래 서랍이 한 칸 열린다","looks":["곡선 서랍과 은제 쟁반","부채꼴 상감과 금빛 발"]},
+{"type":"Q","links":[],"left":[12,32],"right":[2,33,42],"alt":[],"parts":["-"],"master":0,"story":"문패가 돌아가며 우편함 앞에 편지 한 장이 꽂힌다","looks":["꽃봉오리 문패와 우윳빛 뚜껑","부채꼴 투입구와 금속 띠"]},
+{"type":"T","links":[],"left":[2,22],"right":[4,43,23],"alt":[],"parts":["인출 레일"],"master":0,"story":"선반을 당기면 작업화 두 켤레와 구둣주걱이 보인다","looks":["둥근 등나무 칸막이","세로 홈과 황동 신발 칸"]},
+{"type":"Q","links":[],"left":[12,42],"right":[13,4,43],"alt":[],"parts":["-"],"master":0,"story":"옷을 벗으면 고리가 안으로 접힌다","looks":["조개 모양 고리","삼각 접이 암"]},
+{"type":"P","links":[],"left":[13,32],"right":[12,34,42],"alt":[12,24,42],"parts":["방수 물받이","흡수 물받이"],"master":0,"story":"방수 도장 또는 흡수 안감으로 물받이를 마감한다","looks":["백자 물받이와 덩굴 격자","청동 링과 마름모 그물"]},
+{"type":"L","links":[2],"left":[23,22],"right":[4,43,23],"alt":[],"parts":["하부 수납틀"],"master":0,"story":"신발 선반의 인출 손잡이를 본떠 벤치 아래에 신발 칸을 낸다","looks":["꽃무늬 누빔과 분홍 볼스터","줄누빔과 반달 쿠션"]},
+{"type":"L","links":[1],"left":[3,13,22],"right":[34,43,22],"alt":[],"parts":["자석 메모판"],"master":0,"story":"우편함에 온 교대표와 신발 선반의 번호가 일정판에 나란히 꽂힌다","looks":["타원형 코르크 틀","역명판 모양 회전판"]},
+{"type":"L","links":[0],"left":[4,13,43],"right":[15,3,42],"alt":[],"parts":["맞물림 문틀"],"master":0,"story":"첫 쟁반의 예비 열쇠로 중문의 잠금장치를 시험한다","looks":["아치형 유리와 장미 손잡이","세로 황동 살과 긴 문고리"]},
+{"type":"T","links":[],"left":[24,13,33],"right":[4,34,44],"alt":[],"parts":["곡목 손스침"],"master":0,"story":"층계의 굽은 손스침을 따라 마감끈이 감긴다","looks":["꽃봉오리 난간 기둥","지그재그 철제 난간"]},
+{"type":"F","links":[5,7],"left":[4,24,33],"right":[35,23,24],"alt":[],"parts":["문양 러너 원단"],"master":0,"story":"벤치에서 중문까지 러너가 펼쳐지고 서재 문이 열린다","looks":["아이보리 꽃 테두리","네이비 기하학 띠"]},
+{"type":"Q","links":[],"left":[52,2],"right":[62,3,42],"alt":[],"parts":["-"],"master":0,"story":"휘어진 가죽 안에 현관 신문과 잡지가 나란히 꽂힌다","looks":["꽃자수 가죽 슬링","곡선 강철 받침"]},
+{"type":"T","links":[],"left":[52,32],"right":[53,13,3],"alt":[],"parts":["회전 책받침"],"master":0,"story":"두께가 다른 사전 두 권이 회전대 양쪽에 놓인다","looks":["나선 기둥과 둥근 상판","팔각 회전판"]},
+{"type":"L","links":[5],"left":[62,52],"right":[65,23,3],"alt":[],"parts":["팔걸이 쿠션"],"master":0,"story":"창가 벤치에서 사용한 담요를 소파 팔걸이에 한 겹 더한다","looks":["장미 등받이와 살구색 쿠션","곡선 벨벳과 금빛 팔걸이"]},
+{"type":"P","links":[],"left":[72,12],"right":[5,63,13],"alt":[5,23,13],"parts":["가죽 필기판","직물 필기판"],"master":0,"story":"가죽 또는 천으로 필기판을 덮고 만년필 자리를 판다","looks":["상아색 롤탑 덮개","황동 모서리와 가죽 패드"]},
+{"type":"Q","links":[],"left":[52,42],"right":[34,73,12],"alt":[],"parts":["-"],"master":0,"story":"철망을 펼치면 난로 앞에 불티가 닿아 사라진다","looks":["백합무늬 접이 망","방사형 황동 망"]},
+{"type":"L","links":[12],"left":[22,62],"right":[74,13,43],"alt":[],"parts":["관절 갓"],"master":0,"story":"소파 쪽 팔걸이에 맞춰 독서등의 긴 팔이 기울어진다","looks":["주름 꽃갓과 진주 당김줄","두 단 검은 갓과 황동 암"]},
+{"type":"T","links":[],"left":[53,32],"right":[85,4,72],"alt":[],"parts":["턴테이블 원반"],"master":0,"story":"속지에서 꺼낸 첫 음반에 바늘이 닿으면 턴테이블이 돈다","looks":["백동 나팔과 곡선 몸통","투명 덮개와 눈금 다이얼"]},
+{"type":"L","links":[16],"left":[82,42],"right":[83,64,4,13],"alt":[],"parts":["방진 받침"],"master":0,"story":"턴테이블에 케이블이 연결되면 저음부의 천이 떨린다","looks":["라탄 스피커 망","금색 세로 핀"]},
+{"type":"T","links":[],"left":[13,72],"right":[5,44,84],"alt":[],"parts":["레일 발판"],"master":0,"story":"사다리 끝에 작은 바퀴를 끼우면 책장 뒤 레일이 드러난다","looks":["아치 손잡이와 하얀 레일","황동 사다리와 검은 바퀴"]},
+{"type":"F","links":[11,18],"left":[54,63,33],"right":[55,5,83],"alt":[],"parts":["회전 서가 칸"],"master":6,"story":"사전대의 색인이 채워지고 사다리 레일을 따라 서가가 갈라진다","looks":["꽃장식 유리 서가","방사형 상인방과 황동 책등"]},
+{"type":"Q","links":[],"left":[1122,12],"right":[13,33],"alt":[],"parts":["-"],"master":0,"story":"도마를 펴면 버터 나이프가 아래쪽 홈에 끼워진다","looks":["흰 단풍나무 날개판","검은 돌 도마와 황동 경첩"]},
+{"type":"T","links":[],"left":[1102,32],"right":[1104,4],"alt":[],"parts":["접시 꽂이"],"master":0,"story":"맨 아래 칸에 에그컵 두 개가 놓인다. 29장 식탁에 같은 한 벌을 더 쓴다","looks":["물결 선반과 유리 손잡이","격자 유리와 파란 접시 칸"]},
+{"type":"P","links":[],"left":[1092,13],"right":[1095,12],"alt":[1094,14,42],"parts":["통주물 열판","법랑 열판"],"master":0,"story":"주물 냄비의 바닥을 쓰거나 법랑 뚜껑을 고정해 화구를 덮는다","looks":["크림 법랑과 동그란 조절기","남색 주철과 직선 난간"]},
+{"type":"T","links":[],"left":[1103,1122],"right":[1104,1124,43],"alt":[],"parts":["손질 트레이"],"master":0,"story":"도마 옆에 소금 단지와 채소 바구니가 나란히 놓인다","looks":["바구니 서랍과 곡선 다리","칼꽂이와 황동 수건걸이"]},
+{"type":"L","links":[20],"left":[1112],"right":[1115,13],"alt":[],"parts":["밀폐 잠금부"],"master":0,"story":"도마의 경첩 치수를 재사용해 버터 보관기가 맞는 얕은 냉장 칸을 만든다","looks":["둥근 모서리와 도자 손잡이","세로 그릴과 금색 레버"]},
+{"type":"Q","links":[],"left":[1103,32],"right":[1113,22],"alt":[],"parts":["-"],"master":0,"story":"구리 주전자에 물을 채우면 두 장의 잔 받침 위로 김이 오른다","looks":["백자 손잡이와 꽃받침","검은 주전자와 고리 손잡이"]},
+{"type":"L","links":[22],"left":[1093,42],"right":[1114,1095,12],"alt":[],"parts":["보온 내솥"],"master":0,"story":"화구 옆에서 가져온 냄비 받침 규격으로 배식창에 열판을 끼운다","looks":["꽃잎형 보온등","원통 램프 세 개"]},
+{"type":"T","links":[],"left":[63,1122],"right":[1125,4],"alt":[],"parts":["칼꽂이 서랍"],"master":0,"story":"칼날 덮개를 옆 홈에 끼우고 조리 도구가 양쪽으로 나뉜다","looks":["바구니 수납과 대리석","세로 홈과 황동 몰딩"]},
+{"type":"L","links":[21,25],"left":[13,22],"right":[5,14,1103,1124],"alt":[],"parts":["식탁 날개판"],"master":0,"story":"열쇠로 날개판을 풀면 에그컵과 잔 받침이 식탁에 한 벌 더 놓인다","looks":["꽃장식 의자와 분홍 식기","벨벳 의자와 금장 타원판"]},
+{"type":"F","links":[26,27,28],"left":[1103,52],"right":[1105,5],"alt":[],"parts":["계단형 그릇 칸"],"master":1106,"story":"배식창과 주방 섬에서 한 접시씩 나와 식탁을 채우고 여분은 식기장으로 들어간다","looks":["장미 관과 곡선 유리문","금빛 창살과 남색 도자기"]},
+{"type":"Q","links":[],"left":[1132,22],"right":[1163,23],"alt":[],"parts":["-"],"master":0,"story":"두 겹을 따로 내리면 창에 남은 빛의 폭이 달라진다","looks":["가리비 주름과 연분홍 술","천장 매립 레일과 금실 띠"]},
+{"type":"L","links":[23],"left":[1152],"right":[1144,1104],"alt":[],"parts":["물빠짐 받침"],"master":0,"story":"채소 손질대의 물빠짐 홈을 본떠 비누망 물기를 뺀다","looks":["패각 세면볼과 타원 거울","팔각 거울과 벽 매립 수전"]},
+{"type":"T","links":[],"left":[1132,22],"right":[1134,4,24],"alt":[],"parts":["침구 보관대"],"master":0,"story":"착착 접힌 이불이 한 칸씩 차고 끈이 서랍 밖으로 나온다","looks":["등나무 창과 리넨 끈","금테 가죽 트렁크"]},
+{"type":"L","links":[32],"left":[1133],"right":[1135,4,43],"alt":[],"parts":["서랍 침상"],"master":0,"story":"보관함의 베갯잇 문양이 침대 머리와 발치에 이어진다","looks":["장미 머리판과 살구 퀼트","부채꼴 머리판과 금실 커버"]},
+{"type":"T","links":[],"left":[1162,12],"right":[1164,5],"alt":[],"parts":["방음 패널"],"master":0,"story":"자석이 닿으면 창의 두 짝이 꼭 맞물린다","looks":["격자 덧창과 꽃걸쇠","쌍여닫이 패널과 황동 레일"]},
+{"type":"P","links":[],"left":[1152,22],"right":[1144,1095],"alt":[1145,1094],"parts":["주물 욕조 통","샤워 욕조 통"],"master":0,"story":"주물 몸체 또는 샤워 수전 중심으로 조립하고 해면을 가장자리에 얹는다","looks":["발 달린 백자 욕조","남색 법랑과 계단식 받침"]},
+{"type":"Q","links":[],"left":[1153],"right":[1154,13,12],"alt":[],"parts":["-"],"master":0,"story":"손잡이를 당기면 수건이 아래층으로 미끄러진다","looks":["조개 모양 낙하구","회전 실린더 덮개"]},
+{"type":"T","links":[],"left":[1162,62],"right":[1163,5,63],"alt":[],"parts":["회전 칸막이"],"master":0,"story":"옷장 양쪽에 셔츠와 넥타이를 따로 건다","looks":["곡면 전신경과 타원 패널","단차 거울과 긴 손잡이"]},
+{"type":"L","links":[33],"left":[1133,23],"right":[1134,15,24,62],"alt":[],"parts":["접이식 등판"],"master":0,"story":"침대 아래 서랍에 있던 여분 베개 한 벌이 손님 침대에도 보인다","looks":["꽃 테두리 폴딩 프레임","남색 가죽 끈과 바퀴"]},
+{"type":"F","links":[36,37],"left":[1163,13],"right":[15,5],"alt":[],"parts":["천장 개폐판"],"master":16,"story":"옷장 위의 줄을 당기면 빨래 슈트 옆에서 사다리가 내려온다","looks":["곡선 손스침과 술 장식","황동 압착 경첩과 직선 발판"]},
+{"type":"Q","links":[],"left":[1172,12],"right":[13,3,43],"alt":[],"parts":["-"],"master":0,"story":"골무가 바늘첩 옆 홈에 들어간다","looks":["진주 자개 뚜껑","자석식 청동 바늘판"]},
+{"type":"L","links":[40],"left":[1182],"right":[1173,1184,3],"alt":[],"parts":["폭 조절 눈금판"],"master":0,"story":"바늘 정리함 폭에 맞춰 재단대에 탈착 서랍을 끼운다","looks":["물결 모양 재단선","황동 눈금과 미닫이 날개"]},
+{"type":"T","links":[],"left":[1183,1102],"right":[1185,4,13],"alt":[],"parts":["경사 조절판"],"master":0,"story":"기울기 고정 핀이 들어가고 연필 컵이 똑바로 선다","looks":["백목 프레임과 세라믹 컵","검은 제도면과 황동 레버"]},
+{"type":"L","links":[41],"left":[1192,12],"right":[1175,1194],"alt":[],"parts":["전동 바늘대"],"master":0,"story":"재단대의 옷본이 재봉기 발밑에서 조금씩 전진한다","looks":["꽃 전사와 원형 손바퀴","직선 프레임과 금색 페달"]},
+{"type":"T","links":[],"left":[1202,62],"right":[1204,4,43],"alt":[],"parts":["각도별 거치틀"],"master":0,"story":"공구를 돌리면 뒷면에 대패와 끌이 드러난다","looks":["도자 손잡이 홀더","금속 격자와 가죽 고리"]},
+{"type":"P","links":[],"left":[1193,13],"right":[1194,34],"alt":[1194,24],"parts":["도장 원판","완충 원판"],"master":0,"story":"회전판에 도장용 표면이나 가구를 보호할 완충 패드를 댄다","looks":["주름 원판과 흰 받침","검은 원판과 속도 눈금"]},
+{"type":"Q","links":[],"left":[1183],"right":[1184,4,52],"alt":[],"parts":["-"],"master":0,"story":"평면도가 관 안으로 말려 들어가고 층 번호가 나온다","looks":["원통 서가와 리본 표지","사선 슬롯과 숫자 탭"]},
+{"type":"T","links":[],"left":[1194,62],"right":[1195,1203],"alt":[],"parts":["회전 절삭축"],"master":0,"story":"새 가죽 벨트가 걸리면서 수레 손잡이를 깎는다","looks":["곡선 주철 다리","금속 베드와 가죽 벨트"]},
+{"type":"L","links":[43,47],"left":[1173,23],"right":[64,1194,4,44],"alt":[],"parts":["충격 흡수판"],"master":0,"story":"재봉기로 만든 완충 펠트와 깎아 둔 손잡이가 수레에 달린다","looks":["퀼트 덮개와 나무 손잡이","구리 모서리와 고무 바퀴"]},
+{"type":"F","links":[46,48],"left":[1183,73],"right":[1196,14],"alt":[],"parts":["화물 견인부"],"master":0,"story":"도면의 온실 층 번호가 켜지고 운반 카트가 승강기에 오른다","looks":["아치형 흰 철망","방사형 안전문"]},
+{"type":"Q","links":[],"left":[1212,12],"right":[1203,1223],"alt":[],"parts":["-"],"master":0,"story":"유리 속에서 첫 잎이 올라온다","looks":["백자 모종판과 유리 종","단차가 있는 발아 트레이"]},
+{"type":"T","links":[],"left":[1242,52],"right":[1244,4],"alt":[],"parts":["파종 서랍"],"master":0,"story":"팻말 색에 따라 씨앗을 선반별로 정리한다","looks":["물결 선반과 법랑 팻말","금속 계단 선반과 명패"]},
+{"type":"L","links":[23,50],"left":[1213],"right":[1215,1244],"alt":[],"parts":["허브 수확함"],"master":0,"story":"발아장 바질이 자라면서 주방 손질대에도 허브 묶음이 놓인다","looks":["창가 허브 박스","층형 황동 허브 바"]},
+{"type":"P","links":[],"left":[1231,13],"right":[1235,1224],"alt":[1234,1225],"parts":["미세 분사창","유리 살수판"],"master":0,"story":"미스트 바와 곡면 유리 또는 분무 호스와 납선 패널로 물안개 방향을 정한다","looks":["백합 꽃잎 노즐","황동 아치와 연속 노즐"]},
+{"type":"Q","links":[],"left":[1243,1212],"right":[1224,1222,1102],"alt":[],"parts":["-"],"master":0,"story":"자갈병을 기울이면 선인장 둘레에 반원이 그려진다","looks":["유리 돔과 흰 자갈","다면체 유리와 흑사"]},
+{"type":"T","links":[],"left":[1233,1112],"right":[1234,1244],"alt":[],"parts":["빗물 저장통"],"master":0,"story":"빗물 홈을 타고 벤치 아래 저장통 수위가 오른다","looks":["백목 의자와 도자 물통","남색 철판과 황동 수위계"]},
+{"type":"L","links":[49],"left":[1223],"right":[1225,1194],"alt":[],"parts":["자동 개폐창"],"master":0,"story":"승강기 구동 원리를 빌려 천창을 자동으로 연다","looks":["잎 모양 분할창","부채꼴 회전창"]},
+{"type":"T","links":[],"left":[1213,22],"right":[1215,4],"alt":[],"parts":["덩굴 지지틀"],"master":0,"story":"끈을 걸면 포도 잎이 아치 한쪽을 타고 올라간다","looks":["장미 무늬 철제 아치","가느다란 격자 아치"]},
+{"type":"L","links":[48,55],"left":[1214],"right":[1215,1245,1234],"alt":[],"parts":["과수 뿌리통"],"master":1216,"story":"카트 바퀴와 저수통을 본뜬 화단에서 오렌지 바구니가 채워진다","looks":["석재 화분과 하얀 바퀴","황동 띠와 육각 화분"]},
+{"type":"F","links":[53,56,58],"left":[1223,33],"right":[1226,1234],"alt":[],"parts":["돔형 물길"],"master":0,"story":"유리 지붕이 닫히면 미스트가 돌고 과수 화단에 색유리 그림자가 진다","looks":["꽃잎 곡면 돔","해돋이 골조 돔"]},
+{"type":"Q","links":[],"left":[1252,1262],"right":[1254,1263],"alt":[],"parts":["-"],"master":0,"story":"이끼가 돌 사이에 차고 강변까지 마른 길이 생긴다","looks":["백석 원판과 들꽃","현무암 부채꼴 디딤돌"]},
+{"type":"T","links":[],"left":[1252,1102],"right":[1254,1104],"alt":[],"parts":["석재 물그릇"],"master":0,"story":"모이 접시 옆 물그릇에 새가 내려앉는다","looks":["비둘기 석상과 꽃볼","황동 새와 육각 수반"]},
+{"type":"L","links":[57],"left":[1253,1202],"right":[1254,1215,23],"alt":[],"parts":["꽃담 상단"],"master":0,"story":"온실 덩굴 모양을 따라 돌담 위에 꽃이 퍼진다","looks":["화관 장식과 회백석","짙은 돌담과 금속 화분"]},
+{"type":"P","links":[],"left":[1281,13],"right":[1255,1284],"alt":[1254,1284,1264],"parts":["계단식 수반","분사식 수반"],"master":0,"story":"계단석을 쌓거나 낮은 디딤돌에 정원 테두리를 둘러 분사 링을 고정한다","looks":["비둘기와 장미 부조","황동 물고기와 계단식 낙수"]},
+{"type":"Q","links":[],"left":[1272,12],"right":[1263,1273,43],"alt":[],"parts":["-"],"master":0,"story":"말뚝 사이 잔디에 공이 한 번 굴러간다","looks":["꽃잎 후프와 낮은 울타리","둥근 금속 후프와 숫자 말뚝"]},
+{"type":"T","links":[],"left":[1273,23],"right":[1274,1254],"alt":[],"parts":["돌출 지지대"],"master":0,"story":"접어 둔 피크닉 깔개가 전망 난간 옆에 깔린다","looks":["흰 난간과 줄무늬 매트","황동 난간과 티크 데크"]},
+{"type":"L","links":[62],"left":[1263,22],"right":[1275,1215],"alt":[],"parts":["장미 차양"],"master":1276,"story":"꽃 담장에서 복제한 장미가 기둥을 감싸며 그늘을 만든다","looks":["아치형 덩굴 천장","직선 격자와 등불"]},
+{"type":"T","links":[],"left":[1253,32],"right":[1265,14,1273],"alt":[],"parts":["생울타리 문"],"master":0,"story":"작은 발판을 밟으면 울타리 아래 고양이 문이 열린다","looks":["초승달 문과 꽃경첩","팔각 문과 황동 발자국"]},
+{"type":"L","links":[63],"left":[1282,1183],"right":[1285,1255,1233],"alt":[],"parts":["여울 조절턱"],"master":1286,"story":"분수의 넘친 물이 개울 돌 틈으로 이어진다","looks":["수련과 하얀 돌","청석과 황동 수위표"]},
+{"type":"F","links":[60,65,68],"left":[1273,13],"right":[1256,1274,1283],"alt":[],"parts":["배수 계단참"],"master":0,"story":"디딤길과 데크가 계단으로 이어지고 개울 끝에 수영장이 보인다","looks":["유선형 흰 돌계단","각진 옹벽과 금테 난간"]},
+{"type":"Q","links":[],"left":[1292,13],"right":[1154,42],"alt":[],"parts":["-"],"master":0,"story":"수건을 걸면 통풍구가 열리며 천 끝이 흔들린다","looks":["루버 문과 꽃 고리","금속 슬롯과 황동 봉"]},
+{"type":"L","links":[35],"left":[1292,1273],"right":[1145,1293],"alt":[],"parts":["타일 발판"],"master":0,"story":"욕조 수전의 온도 눈금을 이어받아 샤워 부스가 작동한다","looks":["반원 유리와 도자 레버","프레임 유리와 긴 빗물 헤드"]},
+{"type":"T","links":[],"left":[1302,22],"right":[1305,1284,1233],"alt":[],"parts":["이물질 거름통"],"master":0,"story":"여과기에 잎이 모이고 물색이 맑아진다","looks":["상아색 거름통과 원형 창","금속 카트리지와 압력 눈금"]},
+{"type":"L","links":[69],"left":[1293],"right":[1294,1255],"alt":[],"parts":["낮은 물놀이 단"],"master":0,"story":"테라스 계단의 높이를 본떠 돌고래 타일 단을 한 칸 낮춘다","looks":["조개 계단과 물방울 무늬","남색 띠와 황동 모서리"]},
+{"type":"Q","links":[],"left":[1312,12],"right":[13,1154,43],"alt":[],"parts":["-"],"master":0,"story":"다이얼을 돌리면 수건장에 표시등이 켜진다","looks":["자개 다이얼과 접힌 수건","원형 계기와 온열 봉"]},
+{"type":"P","links":[],"left":[1313,1122],"right":[1313,1275],"alt":[1315,1273],"parts":["돌 화덕","스팀 화덕"],"master":0,"story":"야외 지붕 아래 돌을 달구거나 증기 발생기를 감추는 방식을 고른다","looks":["밝은 자작나무 타원문","짙은 삼나무와 긴 채광창"]},
+{"type":"T","links":[],"left":[1322,1183],"right":[1325,1304,1323],"alt":[],"parts":["안전 부표선"],"master":0,"story":"안전 부표선을 고정하면 기록판 아래 레인이 팽팽해진다","looks":["진주 부표와 청록 줄","황동 고리와 남색 줄"]},
+{"type":"L","links":[73],"left":[1294],"right":[1295,1224,1253],"alt":[],"parts":["방수 벽화판"],"master":0,"story":"계단의 돌고래 무늬가 허드슨강 벽화 속까지 이어진다","looks":["파스텔 백조와 잔물결","황금 배와 남색 물결"]},
+{"type":"T","links":[],"left":[1314,1213],"right":[1315,1255],"alt":[],"parts":["축열 바닥"],"master":1316,"story":"향낭에서 김이 오르고 평상 끝에 마른 수건이 놓인다","looks":["곡선 온석과 향낭","길쭉한 온석과 금빛 발"]},
+{"type":"F","links":[49,72,76],"left":[1322,1272],"right":[1196,1225,1304],"alt":[],"parts":["방수 승강실"],"master":0,"story":"승강기 동력과 여과기 밀봉 방식, 레인의 물기 차단판을 연결해 서탑으로 올라간다","looks":["꽃무늬 유리 케이지","황동 리브와 투명 캐빈"]},
+{"type":"Q","links":[],"left":[1332,12],"right":[1194,13,32],"alt":[],"parts":["-"],"master":0,"story":"박자추가 좌우로 오가며 두 박자를 짚는다","looks":["상아색 삼각 몸체","검은 계단형 몸체"]},
+{"type":"T","links":[],"left":[1342,1102],"right":[1344,4,33],"alt":[],"parts":["채색 받침판"],"master":0,"story":"안료 접시를 끼우면 북쪽 빛 아래 스케치가 드러난다","looks":["꽃조각 팔레트 걸이","금속 클립과 삼각 다리"]},
+{"type":"L","links":[81],"left":[1343,12],"right":[1345,1224,43],"alt":[],"parts":["곡면 전시창"],"master":0,"story":"이젤에서 완성한 첫 그림이 진열함 유리 아래에도 보인다","looks":["곡선 유리와 흰 틀","황동 코너와 검은 받침"]},
+{"type":"T","links":[],"left":[1332,1362],"right":[1335,1364,13],"alt":[],"parts":["하프 울림통"],"master":0,"story":"장력을 맞춘 현이 짧게 울린다","looks":["백조 목과 상아색 공명통","각진 목과 금빛 현"]},
+{"type":"Q","links":[],"left":[1352,1183],"right":[1353,1364],"alt":[],"parts":["-"],"master":0,"story":"악보대와 의자 네 개가 반원으로 펼쳐진다","looks":["꽃 테두리 단상","기하학 상감 단상"]},
+{"type":"P","links":[],"left":[1352,73],"right":[75,1354],"alt":[74,1355],"parts":["렌즈 조명통","차광 조명통"],"master":0,"story":"등기구를 키우거나 큰 막으로 빛의 폭을 좁힌다","looks":["꽃받침 렌즈와 흰 삼각대","원통 렌즈와 청동 셔터"]},
+{"type":"L","links":[80,83],"left":[1334],"right":[1335,5,84],"alt":[],"parts":["현틀 케이스"],"master":1336,"story":"메트로놈 박자로 현틀을 조율하면 하프의 첫 음에 피아노가 답한다","looks":["꽃무늬 백색 피아노","금빛 햇살 뚜껑과 벨벳 의자"]},
+{"type":"T","links":[],"left":[1353,52],"right":[1355,24,1173],"alt":[],"parts":["무대 주름막"],"master":0,"story":"번호표 순으로 무대 뒤에 의상이 걸린다","looks":["크림색 드레이프와 술","남색 벨벳과 금실 띠"]},
+{"type":"L","links":[82],"left":[1344,13],"right":[1345,1365,74],"alt":[],"parts":["초상화 걸이"],"master":1346,"story":"서랍에서 본 인물화가 계단을 따라 한 점씩 걸린다","looks":["타원 액자와 흰 계단","팔각 액자와 나선 난간"]},
+{"type":"F","links":[84,86,87],"left":[1363,63],"right":[1366,1224,1354,73],"alt":[],"parts":["유리 공중 보도"],"master":0,"story":"무대 막이 열리고 피아노 선율을 따라 회랑 끝 홀에 불이 켜진다","looks":["꽃무늬 곡면 유리","남색 강철과 금속 리브"]},
+{"type":"Q","links":[],"left":[1382,13],"right":[1384,1254,1363],"alt":[],"parts":["-"],"master":0,"story":"돌 난간 중앙에 가문 문장이 새겨진다","looks":["잎사귀 부조","햇살 모양 부조"]},
+{"type":"L","links":[7],"left":[1382,13],"right":[15,4],"alt":[],"parts":["대문 빗장"],"master":0,"story":"쌍여닫이 중문의 경첩 구조를 확대해 정문 양쪽이 함께 열린다","looks":["프랑스식 아치와 사자 고리","부채 상감과 긴 문고리"]},
+{"type":"Q","links":[],"left":[1372,1383],"right":[1375,1384,1364,43],"alt":[],"parts":["-"],"master":0,"story":"벽돌 꼭대기 빈자리에 박공 끝이 맞물린다","looks":["곡선 처마와 백색 벽돌","금속 캡과 계단식 벽돌"]},
+{"type":"L","links":[55],"left":[1392,13],"right":[1395,1375,1233],"alt":[],"parts":["집수 깔때기"],"master":1376,"story":"온실 저수 벤치의 빗물 홈을 본떠 옥상에서 온실까지 물길을 잇는다","looks":["장미 홈통과 제비 풍향계","나선 홈통과 황동 풍향계"]},
+{"type":"P","links":[],"left":[1393,1222],"right":[75,1394],"alt":[74,1225],"parts":["다단 조명팔","프리즘 갓"],"master":0,"story":"황동 등기구 또는 납선 유리로 굴절 무늬를 선택한다","looks":["꽃봉오리 크리스털","계단식 유리 프리즘"]},
+{"type":"T","links":[],"left":[1384,33],"right":[1385,1364,1344],"alt":[],"parts":["천장 아치"],"master":0,"story":"장미 천장화와 열주가 연결되어 손님 길이 열린다","looks":["장미 주두와 흰 대리석","플루팅과 금속 주두"]},
+{"type":"L","links":[58,66],"left":[1373,24],"right":[1276,1244],"alt":[],"parts":["옥상 그늘막"],"master":0,"story":"온실의 과수 화단과 장미 퍼걸러를 축소한 옥상 쉼터가 열린다","looks":["줄무늬 양산과 장미","황동 차양과 감귤나무"]},
+{"type":"T","links":[],"left":[1394,13],"right":[1395,1365,73],"alt":[],"parts":["종탑 덮개"],"master":1396,"story":"철제 나선을 따라 종을 올리면 전망탑에서 강바람 소리가 들린다","looks":["연녹색 둥근 지붕과 종","남색 각지붕과 나침반"]},
+{"type":"T","links":[],"left":[1403,53],"right":[1406,1194,1104],"alt":[],"parts":["이동 배식대"],"master":0,"story":"자리표가 꽂히고 쟁반이 식탁 높이까지 올라온다","looks":["도자 케이크 받침과 곡선 카트","은쟁반과 황동 바퀴"]},
+{"type":"F","links":[0,28,86,98],"left":[1403,54],"right":[1386,1405,1394,75],"alt":[],"parts":["금박 문장판"],"master":0,"story":"현관 열쇠와 뷔페 자리표가 문장에 찍히고 식탁과 피아노에서 시작해 열 구역에 불이 켜진다","looks":["장미 화환과 진주 테두리","햇살 문양과 황금 숫자"]}
+];
+const priorJobs=jobs.slice();
+projects.forEach((p,i)=>{
+ const j=jobs[i].slice();j[2]=p.left;j[3]=p.right;jobs[i]=j
+});
+[['참나무 토막','판재','서랍 몸통','맞춤 목틀','패널 짜임','원목 골조'],['황동 덩이','황동판','고리 손잡이','황동 열쇠','잠금 뭉치','정밀 문철물'],['붉은 실','캔버스 천','누빔 방석','등받이','덮개 세트','소파 외피'],['안료','안료 가루','배합 물감','벽 페인트','무늬 롤러','복원 도장 세트'],['못','못 묶음','못 상자','못 정리함'],['낱장','접지 묶음','양장본','책 묶음','작품 선집'],['가죽 조각','가죽 끈','누빔 가죽','가죽 방석','가죽 커버'],['전선','황동 소켓','전구','주름 갓','황동 등기구'],['코일','자석','스피커 유닛','앰프','음반']].forEach((a,k)=>names[k]=a);
+
+function workshopRecord(done=0,since=0){
+ return {since,tickets:Math.floor(done/10),choice:0,joined:false,traced:false,paths:0,keep:[],pins:[],
+   looks:Array(100).fill(0),owned:Array(100).fill(0),lights:0,night:0,
+   rooms:Array(10).fill(null),orders:Array(10).fill(0)}
+}
+function upgradeGame(x){
+ if(x.version===1){
+  const done=Math.floor(x.step/2);
+  x.reno=workshopRecord(done,Math.min(100,done+1));
+  x.version=2
+ }
+ return x
+}
+function validWorkshop(x,int,arr){
+ if(x.version===1)return x.reno===undefined;
+ const r=x.reno,c=Math.floor(x.step/2),p=projects[c];
+ const list=(a,test,n)=>Array.isArray(a)&&a.length<=n&&new Set(a).size===a.length&&a.every(test);
+ return x.version===2&&!!r&&int(r.since,Math.min(c+1,100))&&int(r.tickets,Math.min(10,Math.floor(c/10)))&&
+  int(r.paths,1023)&&int(r.choice,1)&&(!r.choice||c>=r.since&&p?.type==='P')&&
+  typeof r.traced==='boolean'&&(!r.traced||c>=r.since&&!!p?.links.length)&&
+  typeof r.joined==='boolean'&&(!r.joined||c>=r.since&&!!p&&p.type!=='Q'&&!x.pending&&x.step%2===1)&&
+  !(c>=r.since&&p?.type==='Q'&&x.step%2&&!x.pending)&&
+  list(r.keep,part,12)&&list(r.pins,n=>int(n,40)&&sourceChapters[n]<=c+1,2)&&
+  arr(r.owned,100,(v,i)=>int(v,i<c||i===c&&x.pending?3:0))&&
+  arr(r.looks,100,(v,i)=>int(v,2)&&(!v||(r.owned[i]&(1<<(v-1)))))&&
+  int(r.lights,1023)&&int(r.night,1023)&&!(r.night&~r.lights)&&
+  arr(r.orders,10,(v,a)=>v===0||c>=(a+1)*10&&commissions[a].includes(v))&&
+  arr(r.rooms,10,(layout,a)=>layout===null||Array.isArray(layout)&&layout.length>0&&layout.length<=Math.min(10,c-10*a)&&
+   layout.every((v,k)=>arr(v,4,(n,j)=>j<2?int(n,1600):j===2?int(n,maxTurn(a*10+k)):int(n,2)&&(!n||r.owned[a*10+k]&(1<<(n-1))))))
+}
+function maxTurn(i){return (i<20?[0,2,4,5,10,11,12,13,16,17].includes(i):rearFrames[Math.floor(i/10)-2].includes(i%10+10))?3:1}
+function projectAt(i){return i>=s.reno?.since?projects[i]:null}
+function project(){return projectAt(chapter())}
+function jobAt(i){
+ const p=projectAt(i);if(!p)return priorJobs[i];
+ if(i!==chapter()||!s.reno.choice)return jobs[i];
+ const j=jobs[i].slice();j[3]=p.alt;return j
+}
+function bundle(){return project()?.type==='Q'&&!(s.step%2)}
+function requirements(){
+ if(complete()||s.pending)return [];
+ const j=job();
+ if(bundle())return j[2].concat(j[3]);
+ if(s.step%2&&s.reno?.joined)return j[3].slice(2);
+ return j[2+s.step%2]
+}
+function chooseBuild(n){
+ if(project()?.type!=='P'||s.pending||s.reno.joined||![0,1].includes(n))return false;
+ s.reno.choice=n;return true
+}
+function consume(t){
+ const i=s.board.indexOf(t);
+ if(i>=0)s.board[i]=0;
+ else{const a=s.bag.indexOf(t);if(a<0)throw Error('Missing part');s.bag.splice(a,1)}
+}
+function canJoin(){
+ return !!(s.step%2&&!s.pending&&project()&&!s.reno.joined&&job()[3].slice(0,2).every(t=>count(t)))
+}
+function joinParts(){
+ if(!canJoin())return false;
+ job()[3].slice(0,2).forEach(consume);
+ s.reno.joined=true;return true
+}
+function detachParts(){
+ if(!s.reno.joined||s.board.filter(n=>n===0).length+s.capacity-s.bag.length<2)return false;
+ for(const t of job()[3].slice(0,2)){
+  const a=s.board.indexOf(0);if(a>=0)s.board[a]=t;else s.bag.push(t)
+ }
+ s.reno.joined=false;return true
+}
+const finishPrices=[0,8,12];
+function ownStyle(i,n){return n===0||!!(s.reno.owned[i]&(1<<(n-1)))}
+function canStyle(i){return Number.isInteger(i)&&i>=0&&i<100&&(i<chapter()||i===chapter()&&s.pending)}
+function setStyle(i,n,ticket=false){
+ if(!canStyle(i)||![0,1,2].includes(n))return false;
+ const r=s.reno;
+ if(!ownStyle(i,n)){
+  if(ticket){if(!r.tickets)return false;r.tickets--}
+  else{if(s.coins<finishPrices[n])return false;s.coins-=finishPrices[n]}
+  r.owned[i]|=1<<(n-1)
+ }
+ r.looks[i]=n;return true
+}
+function toggleEvening(a){
+ if(!Number.isInteger(a)||a<0||a>=10||chapter()<a*10)return false;
+ const bit=1<<a,r=s.reno;
+ if(!(r.lights&bit)){if(s.coins<15)return false;s.coins-=15;r.lights|=bit}
+ r.night^=bit;return true
+}
+function recordLayout(a){
+ if(!Number.isInteger(a)||a<0||a>9||chapter()<=a*10)return false;
+ const r=s.reno;
+ if(!r.rooms[a]){if(s.coins<10)return false;s.coins-=10}
+ r.rooms[a]=s.loc.slice(a*10,a*10+10).map(([x,y],j)=>[x,y,s.turns?.[a*10+j]||0,r.looks[a*10+j]]);
+ return true
+}
+function swapLayout(a){
+ const previous=s.reno.rooms[a];if(!previous||!recordLayout(a))return false;
+ s.turns??=[];while(s.turns.length<(a+1)*10)s.turns.push(...Array(10).fill(0));
+ previous.forEach(([x,y,t,f],j)=>{const i=a*10+j;s.loc[i]=[x,y];s.turns[i]=t;s.reno.looks[i]=f});
+ return true
+}
+// Optional orders highlight otherwise unused tiers, plus two exhibition sets.
+const commissions=Array.from({length:10},()=>[]);
+for(const [k,levels] of names.entries()){
+ const base=baseFor(k);
+ const top=Math.max(0,...projects.flatMap(p=>[...p.left,...p.right,...p.alt,p.master]).filter(t=>t&&group(t)===k).map(t=>t%10));
+ for(let l=top+1;l<=levels.length;l++)commissions[Math.floor((sourceChapters[k]-1)/10)].push(base+l)
+}
+commissions[1].push(85,75);
+commissions[9].push(1376,1406);
+function fillOrder(a,t){
+ if(chapter()<(a+1)*10||!commissions[a]?.includes(t)||s.reno.orders[a]||!count(t)||s.reno.keep.includes(t))return false;
+ if(!s.pending&&!complete()&&count(t)<2&&(needs().includes(t)||(!(s.step%2)&&job()[3].includes(t))))return false;
+ consume(t);s.reno.orders[a]=t;s.coins+=15;return true
+}
+
 function fresh(){
- return {version:1,step:0,pending:false,coins:45,energy:CAP,tick:Date.now(),merges:0,capacity:4,
+ return {version:2,reno:workshopRecord(),step:0,pending:false,coins:45,energy:CAP,tick:Date.now(),merges:0,capacity:4,
  board:[
   200,200,-22,203,-32,200,200,
   200,-41,31,0,21,-13,200,
@@ -202,7 +428,7 @@ function finishPuzzle(k){
 function valid(s){
  const int=(n,max=1e14)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
  const arr=(a,n,fn)=>Array.isArray(a)&&a.length===n&&a.every(fn);
- return s&&s.version===1&&int(s.step,lastStep)&&
+ return s&&int(s.step,lastStep)&&validWorkshop(s,int,arr)&&
  (s.puzzles===undefined||int(s.puzzles,2**Math.floor(s.step/20)-1))&&typeof s.pending==="boolean"&&(!s.pending||s.step%2===1)&&
  int(s.energy)&&int(s.coins)&&int(s.merges)&&int(s.tick)&&int(s.stamp)&&int(s.extra)&&
  arr(s.board,SIZE,n=>Number.isInteger(n)&&(n===0||maker(n)||(n>=200&&n<=204)||part(Math.abs(n))))&&
@@ -222,7 +448,7 @@ function refresh(now=Date.now()){
  }
  s.cool.forEach((t,i)=>{if(t&&(t<=now||s.used[i]<BURST)){s.cool[i]=0;s.used[i]=0}});
 }
-const complete=()=>s.step===lastStep, chapter=()=>Math.floor(s.step/2), job=()=>jobs[chapter()], needs=()=>job()?.[2+s.step%2]||[];
+const complete=()=>s.step===lastStep, chapter=()=>Math.floor(s.step/2), job=()=>jobAt(chapter()), needs=requirements;
 function count(t){return s.board.filter(n=>n===t).length+s.bag.filter(n=>n===t).length}
 function ready(){return !s.pending&&!complete()&&needs().every(t=>count(t)>0)}
 function price(t){return 2**(t%10-1)}
@@ -272,16 +498,24 @@ function collect(i){
 }
 function submit(){
  if(!ready())return false;
- for(const t of needs()){
- const i=s.board.indexOf(t);
- if(i<0)s.bag.splice(s.bag.indexOf(t),1);else s.board[i]=0;
+ const both=bundle(),p=project();
+ if(p&&s.step%2&&!s.reno.joined&&!joinParts())return false;
+ needs().forEach(consume);
+ if(s.step%2===0){
+  s.step++;s.coins+=PROP_BONUS.coins;s.energy+=PROP_BONUS.energy;
+  if(!both)return true
  }
- if(s.step%2===0){s.step++;s.coins+=PROP_BONUS.coins;s.energy+=PROP_BONUS.energy}else s.pending=true;
- return true
+ if(p){
+  if(p.links.length)s.reno.traced=true;
+  if(p.master)gain(p.master);
+  if(p.type==='P'&&s.reno.choice)s.reno.paths|=1<<Math.floor(chapter()/10);
+  s.reno.joined=false
+ }
+ s.pending=true;return true
 }
 function install(x,y){
  if(!s.pending)return false;
- s.loc.push([x,y]);s.pending=false;s.step++;s.coins+=FINISH_BONUS.coins;s.energy+=FINISH_BONUS.energy;
+ s.loc.push([x,y]);s.pending=false;if(s.reno){s.reno.choice=0;s.reno.joined=false;s.reno.traced=false}s.step++;s.coins+=FINISH_BONUS.coins;s.energy+=FINISH_BONUS.energy;
  deliver();
  return true
 }
@@ -289,7 +523,7 @@ function install(x,y){
 function deliver(){
  if(s.step>20){
   if(s.step%4||complete()||s.step%20===0)return;
-  const stock={24:[51,61,52],28:[71,62,72],32:[81,71,52],36:[82,53,61]}[s.step]||needs().concat(job()[3]).map(t=>baseFor(group(t))+Math.max(1,Math.min(3,t%10-1)));
+  const stock={24:[51,61,52],28:[71,62,72],32:[81,71,52],36:[82,53,61]}[s.step]||job()[2].concat(job()[3]).map(t=>baseFor(group(t))+Math.max(1,Math.min(3,t%10-1)));
   const empty=s.board.flatMap((t,i)=>t?[]:[i]);
   const amount=Math.min(7,empty.length-14);
   for(let i=0;i<amount;i++){

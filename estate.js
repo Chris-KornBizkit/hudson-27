@@ -101,6 +101,7 @@ function positionScene(){
   }
   region=next
  }
+ manor.classList.toggle("evening",!overview&&!!(s.reno.night&(1<<region)));
  const touring=editing<0&&(overview||focus||region!==workArea());
  manor.classList.toggle('touring',touring);manor.classList.toggle('atlas',overview);
  manor.classList.toggle('smallScale',side);
