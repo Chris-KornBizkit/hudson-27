@@ -40,7 +40,7 @@ const line=(act,image,name,desc,right='',cls='')=>btn(act,image+'<span><b>'+name
 const actions=(...buttons)=>'<div class="actions">'+buttons.join('')+'</div>';
 const talk=(i,text)=>'<div class="talk">'+face(i)+'<div><b>'+cast[i]+'</b><p>'+text+'</p></div></div>';
 const stats=()=>btn('energy',bolt()+'<strong>'+s.energy+'</strong>'+svg('plus')+'<small class="refill"></small>','pill energy','Refill Energy')+btn('shop',coin()+'<strong>'+s.coins+'</strong>'+svg('plus'),'pill','Coins & Decor');
-const puzzleNames=['현관 열쇠 맞추기','레코드판 복원','브런치 차리기','침구 패턴 맞추기','톱니바퀴 연결','온실 관수 배관','분수 물길 맞추기','수영장 모자이크','피아노 멜로디','대저택 야간 점등'];
+const puzzleNames=['현관 열쇠 맞추기','레코드판 복원','브런치 차리기','침구 패턴 맞추기','톱니바퀴 연결','온실 관수 배관','분수 물길 맞추기','수영장 모자이크','피아노 멜로디','대저택 야간 점등','배표 정리'];
 const puzzleTotal=()=>puzzleNames.filter((_,k)=>clearedPuzzle(k)).length;
 function puzzleHub(){
  popup('Mini Games','<p>10장마다 한 곳씩 열려요. 세 라운드를 마치면 첫 성공에 한해 에너지 '+PUZZLE_BONUS.energy+'개와 코인 '+PUZZLE_BONUS.coins+'개를 받아요. 다시 시작하거나 나와도 비용이 없어요.</p>'+
@@ -82,8 +82,8 @@ function showCompletion(i){
  ([1,3,5,7].includes(i)?'<p class="center">다음 구역의 이삿짐이 도착했어요. 빈칸에 놓인 상자 옆에서 합쳐 보세요.</p>':'')+
  (i===9?'<h3 class="center">Staff Quarters · 10 / 100</h3><p class="center">왼쪽 서재와 응접실이 열렸어요. 새 생산기로 책과 가죽을 만들어 보세요.</p>':'')+
  (i===19?'<p class="center">20 / 100 · 레코드 파티가 열렸습니다.</p>':'')+
- (i===99?actions(btn('revisit:99','열 구역 점등식 보기','gold')):'')+
- (i%10===9?puzzleOffer(i):actions(btn('admire','View '+areas[roomOf(i)][1],'soft'),btn('chapterTalk:'+(i+1),'Start Ch. '+(i+2),'mainBtn'))))
+ (i===99?'<p>정원 계단 아래에 나루가 열렸어요. 강 건너 본관으로 가는 첫 배를 준비하세요.</p>'+actions(btn('revisit:99','열 구역 점등식 보기','gold')):'')+
+ (i%10===9?puzzleOffer(i):i===104?actions(btn('firstFerry','본관으로 출발','mainBtn')):actions(btn('admire','View '+areas[roomOf(i)][1],'soft'),btn('chapterTalk:'+(i+1),'Start Ch. '+(i+2),'mainBtn'))))
 }
 function mapState(){return [s.step,s.pending,editing,overview,look,s.motion,desktop(),ready(),s.decor.join(),s.loc.join(),s.turns?.join(),s.reno.looks.join(),s.reno.orders.join(),s.reno.night,s.reno.joined,s.reno.choice].join('|')}
 function renderMap(){
@@ -102,7 +102,7 @@ function renderMap(){
  card=talk(done?0:j[4],say)+'<div class="buildrow">'+(done?sprite('tools',11):jobIcon(c,!bundle()&&s.step%2===0))+'<div><small>'+(done?jobs.length+' of '+jobs.length+' Installed':'Ch. '+(c+1)+' · '+(s.pending?'Placement':bundle()?'Set':s.step%2?'Furniture':'Accessory'))+'</small><b>'+(done?areas[workArea()][0]:j[bundle()?1:s.step%2])+'</b></div>'+
  btn(done?'event:'+(workArea()-2):'task',done?'Finale':s.pending?'Place':ready()?(s.step%2?'Build':'Craft'):desktop()?'Recipe':'Merge','mainBtn')+'</div>'
  }
- $('mapTask').innerHTML='<div class="location">'+(editing>=0?jobs[editing][1]:'Staff Quarters &nbsp; · &nbsp; '+(roomProgress())+'/10')+'</div><div class="mapcard wood">'+card+'</div>';
+ $('mapTask').innerHTML='<div class="location">'+(editing>=0?jobs[editing][1]:(workArea()===10?'Main House':'Staff Quarters')+' &nbsp; · &nbsp; '+(roomProgress())+'/10')+'</div><div class="mapcard wood">'+card+'</div>';
  renderObjects();positionScene();weather()
 }
 function renderTop(){
@@ -133,7 +133,7 @@ function renderStations(){
  const elsewhere=needs().some(t=>!s.pending&&!count(t)&&group(t)>=5&&kitFor(group(t))!==stationPage);
  const out=sourceChapters.slice(start,start+4).map((ch,j)=>{
   const k=j+start,locked=chapter()+1<ch,t=s.cool[k],want=!s.pending&&needs().some(n=>group(n)===k&&!count(n));
-  const content=piece(100+k)+'<b>'+(k<9?['Books','Leather','Lights','Hi-Fi'][j]:family[k])+'</b>'+
+  const content=piece(100+k)+'<b>'+(k<9?['Books','Leather','Lights','Hi-Fi'][j]:k>=41?['철물','밧줄','목공','등롱'][k-41]:family[k])+'</b>'+
     (locked?'<small>Ch. '+ch+'</small>':t?'<span data-cool="'+k+'">'+ms(t-Date.now())+'s</span>':bolt());
   return btn('supply:'+k,content,'source'+(locked?' locked':want?' needed':''),makers[k]+(locked?' · Ch. '+ch:''))
  }).join('')+(area>1?btn('kits',svg('turn')+'Kits','switchKit'+(elsewhere?' needed':''),'Tool Kits'):'');
@@ -261,10 +261,12 @@ function chain(t){
  names[k].map((name,i)=>{const n=base+i+1;return line('find:'+k,piece(n),'Lv. '+(i+1)+' · '+name,i?names[k][i-1]+' × 2':makers[k],count(n)?'×'+count(n):(needs().includes(n)?'Needed':s.seen.includes(n)?'Found':''),n===t?'sel':'')}).join('')+actions(btn('work','Board','soft'),btn('find:'+k,'Find Source','mainBtn')))
 }
 function album(){
- popup('Estate Journal','<h3>Staff Quarters · '+chapter()+'/'+jobs.length+'</h3><p>Merges '+s.merges+' &nbsp; | &nbsp; Items '+s.seen.length+'/'+names.flat().length+'</p><div class="progress" style="margin:8px 0 12px"><i style="width:'+chapter()*100/jobs.length+'%"></i></div>'+
+ popup('Estate Journal','<h3>27 Hudson Row · '+chapter()+'/'+jobs.length+'</h3><p>Merges '+s.merges+' &nbsp; | &nbsp; Items '+s.seen.length+'/'+names.flat().length+'</p><div class="progress" style="margin:8px 0 12px"><i style="width:'+chapter()*100/jobs.length+'%"></i></div>'+
+ (chapter()>=100?line('firstTicket',riverSprite('kit',28),'첫 배표','테오가 발견한 다섯 번째 표','Ch. 101'):'')+
+ (complete()?line('wholeEstate',riverSprite('cargo',15),'나루의 첫 승객','두 집의 열쇠와 첫 체크인','Replay'):'')+
  line('bookParts:'+workArea(),journalIcon(),'Projects','맞춤 부품과 완성품 연계','View')+
  line('studio:'+workArea(),shopIcon(),'Design Studio','가구 마감 · 조명 · 배치','Open')+
- line('miniHub',journalIcon(),'Mini Games · '+puzzleTotal()+' / 10','구역별 퍼즐과 첫 성공 보상',svg('right'))+
+ line('miniHub',journalIcon(),'Mini Games · '+puzzleTotal()+' / '+puzzleNames.length,'구역별 퍼즐과 첫 성공 보상',svg('right'))+
  (hasLibrary()?line('chapterTalk:10',jobIcon(10),'Library & Salon','서재 입주 이야기','Ch. 11'):'')+
  (chapter()>=20?line('party',jobIcon(16),'Record Party','서재의 숨은 통로 열기','Replay'):'')+
  events.map(([name,title],r)=>chapter()>=(r+3)*10?line('replay:'+(r+3)*10,jobIcon((r+3)*10-1),name,title,'Replay'):'').join('')+
@@ -293,12 +295,13 @@ function energy(){
  actions(btn('close','Close','soft')))
 }
 function settings(){
- popup('Settings','<p>27 Hudson Row · v'+RELEASE+' · Staff Quarters</p>'+
+ popup('Settings','<p>27 Hudson Row · v'+RELEASE+' · River Landing</p>'+
  accounts.settingsRow()+
  ambience.rows()+
  line('sound',sprite('tools',9),'Sound FX','합성 및 설치 소리',s.muted?'Off':'On')+
  line('motion',sprite('furniture',10),'Animation','오프닝, 저택과 머지 애니메이션',s.motion?'On':'Off')+
  line('help',journalIcon(),'How to Play','합성, 물건 보관, 배치','View')+
+ line('backupRiver',journalIcon(),'Before 2.1','이 기기의 본관 업데이트 전 기록','View')+
  line('backupV1',journalIcon(),'Before 2.0','이 기기의 업데이트 전 기록','View')+
  '<h3>Game Saves</h3><p>'+(saveError||'Google 로그인 시 계정에 자동 저장합니다. 파일 백업은 따로 보관할 수 있어요.')+'</p>'+
  actions(btn('export','Export','soft'),btn('import','Import','soft'))+
@@ -321,7 +324,7 @@ function help(){
  [piece(200),'Crates & Cobwebs','바로 옆이나 대각선 칸에서 합치세요. 숨은 물건이 나타나요. 거미줄에는 같은 물건을 직접 합쳐 보세요.'],
  [piece(202),'Board Space','에너지 병과 보물은 눌러서 받으세요. 남는 재료는 선택해 보관하거나 팔 수 있어요.'],
  [sprite('props',0),'Craft & Build','위쪽 작업에 필요한 것만 모아요. 부품 그림을 누르면 합성 순서가 보여요. 초록 버튼을 누르면 재료를 사용해요.'],
- [sprite('tools',11),'Explore the Estate','현관에서 옆으로 밀어 다른 방을 보세요. 두 손가락으로 확대하거나 축소할 수 있어요. Estate에서 100장의 계획을 보고 Foyer로 돌아옵니다.'],
+ [sprite('tools',11),'Explore the Estate','현관에서 옆으로 밀어 다른 방을 보세요. 두 손가락으로 확대하거나 축소할 수 있어요. Estate에서 110장과 강 건너 본관을 둘러보세요.'],
  [piece(105),'Library Workshop','11장부터 생산기 줄에서 종이와 가죽을 꺼내세요. 14장에는 조명, 17장에는 음향 도구가 열립니다. 21장부터 Kits로 구역을 바꾸세요. 재료를 누른 뒤 Find Source로 필요한 생산기를 찾을 수 있어요.'],
  [sprite('tools',11),'Decorate the Estate','완성한 가구를 끌어 옮기고 Rotate로 방향을 바꾸세요. Journal에서 다시 옮길 수 있어요. 현관은 핀치나 휠로 확대합니다.']
  ].map((a,i)=>line(i===1?'chain:41':'work',...a,'')).join('')+actions(btn('work','Board','mainBtn')))
@@ -413,9 +416,11 @@ function act(action){
  case 'miniOffer':case 'mini':playPuzzle(n,id==='mini');break;
  case 'stories':sceneList();break;
  case 'replay':showScene(n,'archive');break;
+ case 'firstFerry':crossRiver(true);break;
  case 'chapterTalk':showScene(n,n>=30&&n%10===0?'event':n===20?'party':n===10?'library':'board');break;
  case 'event':roomParty(n);break;
- case 'wholeEstate':goHome();showEstate(true);if(chapter()===100){look=true;setPage('map');renderMap()}break;
+ case 'firstTicket':firstTicket();break;
+ case 'wholeEstate':firstCrossing();break;
  case 'nextRoom':visitArea(n/10);break;
  case 'kits':kitMenu();break;
  case 'kit':stationPage=n;goWork();break;
@@ -440,7 +445,7 @@ function act(action){
  case 'panorama':panorama();break;
  case 'zone':if(overview){region=n;positionScene()}else visitArea(n);break;
  case 'visit':visitArea(n);break;
- case 'look':look=!look;setPage('map');renderMap();break;
+ case 'look':stopMapMotion();look=!look;setPage('map');renderMap();break;
  case 'plus':magnify(zoom*1.34);break;
  case 'minus':magnify(zoom/1.34);break;
  case 'edit':beginPlace(n);break;

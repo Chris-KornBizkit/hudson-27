@@ -3,7 +3,7 @@
 const processNames={T:'단계 조립',P:'공법 선택',L:'완성품 연계',F:'구역 완성',Q:'한 번에 완성'};
 const styleNames=['Original','French Ivory','Hudson Midnight'];
 const areaNo=i=>Math.floor(i/10);
-const joinName=(i=chapter())=>projects[i].parts[(i===chapter()?s.reno.choice:(s.reno.paths>>areaNo(i))&1)]||projects[i].parts[0];
+const joinName=(i=chapter())=>projects[i].parts[(i===chapter()?s.reno.choice:(s.reno.paths>>pathBit(i))&1)]||projects[i].parts[0];
 const itemText=a=>a.map(getName).join(' + ');
 function labelParts(p){return p.master?'Lv.6 '+getName(p.master)+' · ':''}
 function commitBench(){
@@ -17,6 +17,8 @@ function recipeRow(t){
 }
 const partSlots=projects.flatMap(p=>p.type==='Q'?[]:p.parts);
 function partBadge(i,branch=0){
+ if(projects[i].type==='Q')return '';
+ if(i>=100)return riverSprite('cargo',[5,0,6,7,0,9,10,11,13,14][i-100]+branch,'component');
  const slot=partSlots.indexOf(projects[i].parts[branch]||projects[i].parts[0]);
  if(slot<0)return '';
  return '<span class="component"><img loading="lazy" decoding="async" alt="" src="assets/parts-r2-'+Math.floor(slot/20)+'.webp" style="left:'+(-slot%5*100)+'%;top:'+(-Math.floor(slot%20/5)*100)+'%"></span>'
@@ -25,7 +27,7 @@ function bench(i=chapter()){
  if(complete()||!project())return false;
  const p=project(),j=job(),second=!!(s.step%2),mounted=s.reno.joined,both=bundle(),fit=canJoin();
  const name=both||second?j[1]:j[0];
- let html='<div class="workHeader">'+jobIcon(i,!both&&!second)+'<div><small>'+processNames[p.type]+' · '+(i+1)+' / 100</small><h3>'+name+'</h3><p>'+(both?'소품과 가구를 한꺼번에 제작합니다.':second?'완성한 '+j[0]+' 사용':'소품 완성 후 '+j[1]+' 조립')+'</p></div></div>';
+ let html='<div class="workHeader">'+jobIcon(i,!both&&!second)+'<div><small>'+processNames[p.type]+' · '+(i+1)+' / '+jobs.length+'</small><h3>'+name+'</h3><p>'+(both?'소품과 가구를 한꺼번에 제작합니다.':second?'완성한 '+j[0]+' 사용':'소품 완성 후 '+j[1]+' 조립')+'</p></div></div>';
  if(s.pending){
   popup('Ready to place',html+actions(btn('task','Place','mainBtn')));return true
  }
@@ -76,7 +78,7 @@ function benchTip(t){
  return true
 }
 function planner(){
- const i=chapter(),future=i+1<100?jobAt(i+1):null;
+ const i=chapter(),future=i+1<jobs.length?jobAt(i+1):null;
  const goals=complete()||s.pending?[]:[...needs(),...(!(s.step%2)&&!bundle()?job()[3]:[])];
  const after=future?[...future[2],...future[3]]:[];
  const sources=[...new Set([...s.reno.pins,...goals.map(group),...after.map(group)])].filter(k=>sourceChapters[k]<=i+1);
@@ -102,7 +104,7 @@ function finishStation(k){
 }
 function guideAt(i){
  const p=projects[i],j=jobs[i],unlocked=i<chapter(),past=i<s.reno.since;
- const alt=p.type==='P'&&(i===chapter()?!!s.reno.choice:!!(s.reno.paths&(1<<areaNo(i)))),right=alt?p.alt:p.right;
+ const alt=p.type==='P'&&(i===chapter()?!!s.reno.choice:!!(s.reno.paths&(1<<pathBit(i)))),right=alt?p.alt:p.right;
  popup('Ch. '+(i+1)+' · '+j[1],
   '<div class="workHeader">'+jobIcon(i)+'<div><small>'+processNames[p.type]+'</small><h3>'+j[1]+'</h3><p>'+p.story+'.</p></div></div>'+
   '<h3>'+j[0]+'</h3><p>'+itemText(j[2])+'</p>'+
@@ -112,17 +114,18 @@ function guideAt(i){
   previewLinks(p)+actions(btn('bookParts:'+areaNo(i),'Projects','soft'),unlocked?btn('revisit:'+i,'Replay','mainBtn'):btn('work','Board','mainBtn')))
 }
 function bookParts(a){
- popup('Projects · '+(a+1)+' / 10',roomStepper(a,'bookParts')+'<p>가구별 제작법과 이전 방에서 가져오는 도안입니다.</p>'+projects.slice(a*10,a*10+10).map((p,n)=>{
+ popup('Projects · '+(a+1)+' / '+areaCount,roomStepper(a,'bookParts')+'<p>가구별 제작법과 이전 방에서 가져오는 도안입니다.</p>'+projects.slice(a*10,a*10+10).map((p,n)=>{
   const i=a*10+n;
   return line('project:'+i,jobIcon(i),(i+1)+' · '+jobs[i][1],p.type==='Q'?jobs[i][0]:p.parts.join(' / '),i<chapter()?'✓':processNames[p.type])
  }).join('')+actions(btn('album','Journal','soft'),btn('studio:'+a,'Decor','mainBtn')))
 }
 function roomStepper(a,act){
- return '<div class="roomStep">'+(a>0?btn(act+':'+(a-1),svg('left'),'soft','Previous'):'<span></span>')+'<b>'+areas[a][0]+'</b>'+(a<9?btn(act+':'+(a+1),svg('right'),'soft','Next'):'<span></span>')+'</div>'
+ return '<div class="roomStep">'+(a>0?btn(act+':'+(a-1),svg('left'),'soft','Previous'):'<span></span>')+'<b>'+areas[a][0]+'</b>'+(a<areaCount-1?btn(act+':'+(a+1),svg('right'),'soft','Next'):'<span></span>')+'</div>'
 }
 
 // Decoration is separate from the chosen crafting method.
 function styleArt(i,n,back=false){
+ if(i>=100)return riverSprite('style'+n,i-100);
  const [key,x,y,w,h,W,H]=finishFrames[i][(back?2:0)+n-1]||finishFrames[i][n-1];
  const k=Math.max(w,h);
  return '<span class="sprite customArt" aria-hidden="true"><i style="width:'+100*w/k+'%;height:'+100*h/k+'%"><img loading="lazy" decoding="async" alt="" src="assets/finish-'+key+'.webp" style="width:'+100*W/w+'%;height:'+100*H/h+'%;left:'+(-100*x/w)+'%;top:'+(-100*y/h)+'%"></i></span>'
@@ -131,7 +134,8 @@ function styled(i,back,original){
  const n=s.reno?.looks[i];return n?styleArt(i,n,back):original
 }
 function linkedAccent(i,back=false){
- if(back||i>=100)return '';
+ if(back||i>=jobs.length)return '';
+ if(i===108)return '<i class="doorSeal">27</i>';
  const p=projects[i];
  let out='';
  if(i===28)out='<i class="brunch">'+jobIcon(21,true)+jobIcon(21,true)+jobIcon(25,true)+'</i>';
@@ -152,7 +156,7 @@ function playLinks(i){
   if(el?.animate)el.animate([{filter:'brightness(1)'},{filter:'brightness(1.24) drop-shadow(0 0 4px #ffd262)',translate:'0 -5%'},{filter:'brightness(1)'}],{duration:700,delay:n*220})
  });
  if(i===99&&overview){
-  [...pins.children].forEach((pin,n)=>pin.querySelector('span')?.animate?.([
+  [...pins.children].slice(0,10).forEach((pin,n)=>pin.querySelector('span')?.animate?.([
    {filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 10px #ffd368)',scale:'1.15'},{filter:'brightness(1)'}
   ],{duration:1050,delay:360+n*185}))
  }
@@ -254,6 +258,7 @@ function workshopAction(id,n){
   else toast('예약하거나 제작에 필요한 마지막 재료는 납품할 수 없어요.');break
  }
  case 'mergeAnyway':{const a=Math.floor(n/SIZE),b=n%SIZE;closeDialog();dropItem(a,b,true,true);break}
+ case 'backupRiver':accounts.backupV1(true);break;
  case 'backupV1':accounts.backupV1();break;
  default:return false
  }
@@ -308,7 +313,7 @@ function clearSpace(){
 }
 function assemblyScene(i){
  if(!projectAt(i))return '<div class="bigItem">'+jobIcon(i)+'</div>';
- const p=projects[i],branch=p.type==='P'?Number(!!(s.reno.paths&(1<<areaNo(i)))):0;
+ const p=projects[i],branch=p.type==='P'?Number(!!(s.reno.paths&(1<<pathBit(i)))):0;
  const bits=[jobIcon(i,true),partBadge(i,branch),...p.links.map(k=>jobIcon(k,true))].filter(Boolean);
  const items=bits.map((art,n)=>{
   const angle=n*Math.PI*2/bits.length+Math.PI;

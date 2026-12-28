@@ -46,5 +46,12 @@ vm.runInContext(file.slice(file.indexOf('function devices(')).replaceAll('export
  assert.equal(restored.revision,3);
  assert.equal(docs.get('db/hudsonPlayers/player/devices/draft-restore').raw,winner.raw);
  assert.equal(docs.get('db/hudsonPlayers/player/sync/current').raw,restored.raw);
- console.log('PASS account simulation: v1 backup, 3 writers, conflict archives, retry, downgrade guard, restore');
+ const river={...make('river',100),revision:3,raw:JSON.stringify({version:3,step:57,coins:100})};
+ const v3=await ctx.publish(river);
+ assert.equal(v3.revision,4);
+ assert.equal(docs.get('db/hudsonPlayers/player/devices/draft-river').raw,restored.raw);
+ await assert.rejects(ctx.publish({...make('stale',80),revision:4}),/invalid/);
+ const stale=await ctx.publish({...make('offline',40),revision:3});
+ assert.ok(stale.conflict&&stale.raw===v3.raw);
+ console.log('PASS account simulation: v1 & v2 backup, 3 writers, conflict archives, retry, downgrade guard, restore');
 })().catch(e=>{console.error(e);process.exitCode=1});

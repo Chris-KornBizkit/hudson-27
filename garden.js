@@ -154,7 +154,7 @@ function applyPlace(){
  const el=document.querySelector('[data-object="'+id+'"]');if(el)burst(el,22);
  chime('win');ambience.buzz('install');if(adding){playLinks(id);showCompletion(id);}else toast("배치가 저장됐어요.")
 }
-let tappedFurniture=-1,tappedArea=-1,tappedSpot=false;
+let tappedFurniture=-1,tappedArea=-1,tappedSpot=false,tappedLaunch=false;
 const fingers=new Map();
 let touchBase=null,slid=false,dragFurniture=false,dragOffset=[0,0],startPoint=[0,0];
 function gesturePoint(){
@@ -170,6 +170,7 @@ viewport.addEventListener('pointerdown',e=>{
   slid=false;startPoint=p;
   tappedFurniture=Number(e.target.closest('.obj:not(.plant)')?.dataset.object??-1);
   tappedArea=Number(e.target.closest('[data-area]')?.dataset.area??-1);
+  tappedLaunch=!!e.target.closest('#launch,.pierRide');
   tappedSpot=!!e.target.closest('.spot');
   dragFurniture=editing>=0&&!!e.target.closest('.focus');
   if(dragFurniture){const [x,y,z]=surfaceFrame();dragOffset=[draft[0]-(p[0]-x)/z,draft[1]-(p[1]-y)/z]}
@@ -200,6 +201,7 @@ for(const evt of ['pointerup','pointercancel','lostpointercapture'])viewport.add
   if(editing>=0&&!dragFurniture){const [dx,dy]=mounting(editing)||[0,0];const [ox,oy,z]=surfaceFrame();draft=constrain(editing,(x-ox)/z-dx,(y-oy)/z-dy);renderObjects()}
   else if(!look&&editing<0){
    if(tappedArea>=0)exploreArea(tappedArea);
+   else if(tappedLaunch)crossRiver();
    else if(tappedSpot)doTask();
    else if(tappedFurniture>=0&&s.loc[tappedFurniture]&&!overview){if(canTrace(tappedFurniture))openReference(tappedFurniture);else beginPlace(tappedFurniture)}
   }

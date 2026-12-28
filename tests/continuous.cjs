@@ -13,6 +13,7 @@ s=fresh();
 const copy=()=>{const saved=JSON.stringify(s); s=JSON.parse(saved);assert.ok(valid(s));assert.equal(JSON.stringify(s),saved)};
 const usedKits=new Set();
 for(let i=0;i<jobs.length;i++){
+ if(i===100)assert.equal(s.merges,alternate?2002:1984);
  const before=s.loc.map(p=>p.slice());
  if(alternate&&project().type==='P')assert.ok(chooseBuild(1));
  for(let phase=0;phase<2&&!s.pending;phase++){
@@ -52,8 +53,8 @@ for(let i=0;i<jobs.length;i++){
 }
 assert.ok(complete());
 assert.equal(usedKits.size,makers.length);
-assert.equal(s.reno.paths,alternate?1023:0);
-if(!alternate)assert.equal(s.merges,1984);
+assert.equal(s.reno.paths,alternate?4095:0);
+assert.equal(s.merges,alternate?2209:2191);
 console.log('PASS',alternate?'alternate':'standard',jobs.length,'chapters,',s.merges,'merges,',makers.length,'sources, round trips at every submit and install');
 `,context,{timeout:10000});
 }

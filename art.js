@@ -58,12 +58,15 @@ function jobIcon(i,accessory=false){
  return originalIcon(i,accessory)
 }
 function originalIcon(i,accessory=false){
+ if(i>=100)return !accessory?riverSprite('style0',i-100):i<106?riverSprite('kit',30+i-100):riverSprite('cargo',i-105);
  if(i>=20)return sprite(chaptersArt[Math.floor(i/10)-2]+(accessory?'kit':''),i%10+(accessory?24:0));
  if(i>=10)return accessory?sprite('bindery',24+i-10):sprite('salon',i-10);
  return sprite(accessory?'props':'furniture',i)
 }
 function piece(t,cls=''){
  t=Math.abs(t);
+ if(t>=1411)return riverSprite('kit',(group(t)-41)*6+t%10-1,cls);
+ if(t>=141&&t<=144)return riverSprite('kit',24+t-141,cls);
  if(t>1000||t>=109&&t<100+makers.length){
   const k=(t>1000?group(t):t-100)-9;
   return sprite(chaptersArt[Math.floor(k/4)]+'kit',6*(k%4)+(t>1000?t%10-1:4),cls)

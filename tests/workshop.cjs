@@ -23,16 +23,16 @@ function stock(a){
  s.bag=[];s.board=s.board.map(t=>maker(t)?t:0);
  for(const t of a)s.board[s.board.indexOf(0)]=t
 }
-assert.equal(projects.length,100);
-assert.equal(partSlots.length,90);assert.equal(new Set(partSlots).size,90);
-assert.equal(projects.filter(p=>p.master).length,11);
+assert.equal(projects.length,110);
+assert.equal(partSlots.length,100);assert.equal(new Set(partSlots).size,100);
+assert.equal(projects.filter(p=>p.master).length,12);
 for(let i=0;i<5;i++)assert.ok(asset('parts-r2-'+i));
-for(let i=0;i<100;i++){
+for(let i=0;i<jobs.length;i++){
  const p=projects[i];
  assert.ok(p.links.every(n=>n>=0&&n<i));
  assert.equal(p.looks.length,2);
- assert.equal(finishFrames[i].length,maxTurn(i)===3?4:2,'views at '+(i+1));
- for(const [key,x,y,w,h,W,H] of finishFrames[i]){
+ if(i<100)assert.equal(finishFrames[i].length,maxTurn(i)===3?4:2,'views at '+(i+1));
+ for(const [key,x,y,w,h,W,H] of finishFrames[i]||[]){
   assert.ok(asset('finish-'+key));
   assert.ok(w>0&&h>0&&x>=0&&y>=0&&x+w<=W&&y+h<=H)
  }
@@ -40,7 +40,7 @@ for(let i=0;i<100;i++){
   assert.equal(new Set(items).size,items.length);
   for(const t of items)assert.ok(part(t)&&sourceChapters[group(t)]<=i+1)
  }
- for(let ph=0;ph<3;ph++){
+ for(let ph=0;i<100&&ph<3;ph++){
   seed(i,ph);delete s.reno;s.version=1;check();
   const before=copy(s);upgradeGame(s);check();
   assert.deepEqual({...s,version:1,reno:null},{...before,reno:null});
@@ -76,10 +76,10 @@ for(let i=0;i<100;i++){
   assert.equal(s.coins,before+4-8-12);
   assert.ok(install(420,530)&&!install(400,500));check();
   assert.equal(s.coins,before+16-8-12);
-  assert.equal(s.reno.looks[i],2);assert.equal(s.reno.paths,alt<<Math.floor(i/10))
+  assert.equal(s.reno.looks[i],2);assert.equal(s.reno.paths,alt<<pathBit(i))
  }
 }
-seed(100);delete s.reno;s.version=1;upgradeGame(s);check();assert.ok(complete());
+seed(100);delete s.reno;s.version=1;upgradeGame(s);check();assert.ok(!complete()&&chapter()===100&&project()===projects[100]);
 for(let a=0;a<10;a++){
  const i=10*a,coins=s.coins;
  assert.ok(setStyle(i,2,true)&&setStyle(i,2,true));
@@ -96,10 +96,10 @@ for(let a=0;a<10;a++){
  assert.equal(s.coins,coins-10);assert.equal(count(t),1);check()
 }
 s.coins=0;assert.ok(!setStyle(9,2)&&!setStyle(9,1,true));
-for(const change of [{joined:true},{pins:[0,0]},{tickets:11},{paths:1024},{keep:[100]},{since:101}]){
+for(const change of [{joined:true},{pins:[0,0]},{tickets:11},{paths:4096},{keep:[100]},{since:101}]){
  assert.ok(!valid({...s,reno:{...s.reno,...change}}))
 }
 s.seen=names.flatMap((a,k)=>a.map((_,n)=>baseFor(k)+n+1));check();
 assert.ok(JSON.stringify(s).length<30000);
-console.log('PASS workshop: 301 legacy checkpoints, 110 recipe paths, all finishes and layouts, orders, saves');
+console.log('PASS workshop: 301 legacy checkpoints, 122 recipe paths, all finishes and layouts, orders, saves');
 `,game,{timeout:10000});

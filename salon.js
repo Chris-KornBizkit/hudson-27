@@ -19,7 +19,7 @@ const roomOf=i=>Math.floor(i/10);
 const workArea=()=>editing<0?roomOf(Math.min(jobs.length-1,chapter())):roomOf(editing);
 const library=$('library'),bookcase=$('stock');
 function surfaceFrame(){
- return editing>=10?[viewX,viewY,worldScale]:[baseX,baseY,sf]
+ return editing>=10?[viewX,viewY+(editing>=100?riverTop*worldScale:0),worldScale]:[baseX,baseY,sf]
 }
 function clampLibrary(i,x,y){
  if(i===14)return [Math.round(clamp(x,173,189)),Math.round(clamp(y,897,906))];

@@ -63,3 +63,13 @@
 .mzVictory p{margin-top:8px}
 @media(max-height:700px){.dialogbody:has(.mzGame){max-height:calc(100dvh - 110px);padding:12px}.mzGame .mzRuleText{font-size:13px;margin:6px 0}.mzStatus{margin-top:7px}.mzStage{max-width:318px;margin:auto}.mzDisc{width:min(58cqw,175px)}}
 @media(max-height:500px){.dialogbody:has(.mzGame){max-height:calc(100dvh - 91px)}}
+
+.mzStage10 .manifest{display:flex;gap:4px;justify-content:center;margin:5px 0 15px}
+.mzStage10 .manifest b{padding:5px;border-radius:6px;color:#fff1c6}
+.mzStage10 .manifest .next{background:#f4c86b;color:#201722}
+.mzStage10 .past{opacity:.36;text-decoration:line-through}
+.mzStage10 .mzRow{margin-bottom:10px}
+.mzStage10 .mzPad{padding:10px 0;color:#fee6af;border:1px dashed #ecc07c}
+.mzStage10 .mzPad b,.mzStage10 .mzPad small{display:block}
+.mzStage10 .mzPad b{font:700 clamp(14px,5cqw,24px)/1.8 Georgia}
+.mzStage10 .mzPad small{font:700 10px Georgia;letter-spacing:.06em}

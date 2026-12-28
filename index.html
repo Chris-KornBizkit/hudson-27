@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#113b34">
 <title>27 Hudson Row</title>
-<link rel="stylesheet" href="style.css?v=2.0.0">
-<link rel="stylesheet" href="account.css?v=2.0.0">
+<link rel="stylesheet" href="style.css?v=2.1.0">
+<link rel="stylesheet" href="account.css?v=2.1.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="touch.png">
-<link rel="manifest" href="app.webmanifest?v=2.0.0">
+<link rel="manifest" href="app.webmanifest?v=2.1.0">
 <meta name="apple-mobile-web-app-title" content="27 Hudson Row">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="workshop.css?v=2.0.0">
+<link rel="stylesheet" href="workshop.css?v=2.1.0">
 </head>
 <body>
 <div id="cinema">
@@ -87,6 +87,13 @@
 <main id="game" class="map" inert>
 <section id="manor" aria-label="Estate">
  <div id="viewport"><div id="world">
+ <div id="river" hidden>
+  <div id="riverLight"></div>
+  <div class="current"></div>
+  <button id="launch" type="button" hidden disabled aria-label="Ferry · 배로 건너기"></button>
+  <div class="shoreLights"></div>
+  <div class="pierRide northPier"></div><div class="pierRide southPier"></div>
+ </div>
  <div id="estate" aria-hidden="true">
   <svg viewBox="0 0 1254 1254">
    <defs><linearGradient id="unrestored" x1="0" y1="0" x2="0" y2="1">
@@ -96,6 +103,7 @@
    <path mask="url(#revealed)" id="shade" fill-rule="evenodd" fill="url(#unrestored)" d="M0 0H1254V901L1177 918 1108 968 977 1040 824 954 824 805 629 720 432 805 432 954 291 1038 241 1017 144 953 47 895 0 905Z"/>
   </svg>
  </div>
+ <div class="landingSteps"></div>
  <div id="library" hidden>
   <svg viewBox="0 0 1254 1254" class="libraryArt" aria-hidden="true">
    <defs>
@@ -159,18 +167,19 @@
  <button id="guest">Play as Guest</button>
  <p class="fine">진행 기록은 달시계 우편국과 별도로 저장돼요.</p>
  </div></div></dialog>
-<script src="engine.js?v=2.0.0"></script>
-<script src="finishes.js?v=2.0.0"></script>
-<script src="art.js?v=2.0.0"></script>
-<script src="estate.js?v=2.0.0"></script>
-<script src="salon.js?v=2.0.0"></script>
-<script src="wings.js?v=2.0.0"></script>
-<script src="garden.js?v=2.0.0"></script>
-<script src="life.js?v=2.0.0"></script>
-<script src="story.js?v=2.0.0"></script>
-<script src="arrival.js?v=2.0.0"></script>
-<script src="workshop.js?v=2.0.0"></script>
-<script src="ui.js?v=2.0.0"></script>
-<script src="account.js?v=2.0.0"></script>
+<script src="engine.js?v=2.1.0"></script>
+<script src="finishes.js?v=2.1.0"></script>
+<script src="art.js?v=2.1.0"></script>
+<script src="river.js?v=2.1.0"></script>
+<script src="estate.js?v=2.1.0"></script>
+<script src="salon.js?v=2.1.0"></script>
+<script src="wings.js?v=2.1.0"></script>
+<script src="garden.js?v=2.1.0"></script>
+<script src="life.js?v=2.1.0"></script>
+<script src="story.js?v=2.1.0"></script>
+<script src="arrival.js?v=2.1.0"></script>
+<script src="workshop.js?v=2.1.0"></script>
+<script src="ui.js?v=2.1.0"></script>
+<script src="account.js?v=2.1.0"></script>
 </body>
 </html>

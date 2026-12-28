@@ -12,7 +12,8 @@ const areas=[
   ['Riverside Garden','Garden',629,124,'분수를 따라 강변 전망 데크와 장미 퍼걸러가 이어집니다.'],
   ['Pool & Bathhouse','Pool',1093,485,'타일 수영장 옆으로 사우나와 휴식 공간이 이어집니다.'],
   ['Arts & West Tower','West Tower',219,411,'닫힌 무대의 막 너머에서 연주회가 열릴 예정이에요.'],
-  ['Grand Hall & Roof','Grand Hall',621,424,'대계단에서 샹들리에가 빛나는 연회장과 옥상 정원으로 올라갑니다.']
+  ['Grand Hall & Roof','Grand Hall',621,424,'대계단에서 샹들리에가 빛나는 연회장과 옥상 정원으로 올라갑니다.'],
+  ['River Landing','Landing',627,-327,'정원 계단에서 배로 본관 현관까지. 105장 이후에는 배나 부두를 눌러 두 나루를 오갈 수 있어요.']
 ];
 const master=$('world'),pins=$('districts'),tour=$('tour'),manor=$('manor');
 const lockIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4" y="11" width="16" height="11" rx="3" fill="currentColor" stroke="none"/><path stroke="#343433" d="M12 15v4"/></svg>';
@@ -20,27 +21,33 @@ const rangeFor=i=>'Ch. '+(i*10+1)+'–'+((i+1)*10);
 let zoom=1,worldScale=1,sf=1,baseX=0,baseY=0,viewX=0,viewY=0;
 let [centerX,centerY]=house.focus, region=0,manual=false,lastTour='',paintId=0,moveId=0;
 function fit(w,h){
- const width=w*.94, height=h*.59;
+ const theatre=overview&&look;
+ const width=w*.94, height=h*(theatre ? .91:.59);
  const normal=Math.min(w*.705/393,h*.44/330);
- const fitScale=Math.min(width,height)/house.size;
- return {normal,min:fitScale/normal,x:w/2,y:h*.46}
+ const fitScale=Math.min(width/house.size,height/(house.size-riverTop));
+ return {normal,min:fitScale/normal,x:w/2,y:h*(theatre ? .5:.46)}
 }
 function resetScene(area=workArea()){
  stopMapMotion();manual=false;
  [centerX,centerY]=area?area===1?[250,895]:areas[area].slice(2,4):house.focus;region=area;
  zoom=editing>=20?Math.max(roomData(editing)[0][2],1.53):editing>=0?1.34:area>=2?newWings[area-2][0][2]:area?1.16:1;
- if(editing>=20&&draft)[centerX,centerY]=draft;
+ if(editing>=100&&draft)[centerX,centerY]=[draft[0],draft[1]+riverTop];
+ else if(editing>=20&&draft)[centerX,centerY]=draft;
+ else if(area===10){
+  [centerX,centerY]=landingFocus();
+  if(editing<0&&chapter()===105&&flash===104&&!atHouse)centerY=-127
+ }
  else if(area===6)[centerX,centerY]=gardenFocus();overview=false;positionScene()
 }
 function stopMapMotion(){
- cancelAnimationFrame(moveId);moveId=0
+ cancelAnimationFrame(moveId);moveId=0;stopCrossing()
 }
-function glideTo(x,y,z,area){
+function glideTo(x,y,z,area,duration=360){
  stopMapMotion();
  const start=[centerX,centerY,zoom],t0=performance.now();
  region=area;manual=false;
  const run=t=>{
-  const u=s.motion?clamp((t-t0)/360,0,1):1,k=u*u*(3-2*u);
+  const u=s.motion?clamp((t-t0)/duration,0,1):1,k=u*u*(3-2*u);
   centerX=start[0]+(x-start[0])*k;centerY=start[1]+(y-start[1])*k;zoom=start[2]+(z-start[2])*k;
   positionScene();
   if(u<1)moveId=requestAnimationFrame(run);else moveId=0
@@ -52,13 +59,13 @@ function showEstate(open){
  if(!open){visitArea(workArea());return}
  const {min}=fit(viewport.clientWidth,viewport.clientHeight);
  overview=true;look=false;game.classList.remove('view');
- glideTo(627,627,min,region);renderMap()
+ glideTo(627,estateMiddle,min,region);renderMap()
 }
 function visitArea(i){
  if(!areas[i]||editing>=0)return;
  closeDialog();overview=false;look=false;
  setPage('map');
- const [, ,x,y]=areas[i];const point=i===6?gardenFocus():i?[x,y]:house.focus;
+ const [, ,x,y]=areas[i];const point=i===10?landingFocus():i===6?gardenFocus():i?[x,y]:house.focus;
  glideTo(point[0],point[1],newWings[i-2]?.[0][2]??(i?1.12:1),i);
  renderMap()
 }
@@ -70,16 +77,19 @@ function exploreArea(i){
 function positionScene(){
  const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
  const box=fit(w,h);
- if(overview&&!moveId)zoom=box.min;
+ if(overview&&!moveId){zoom=box.min;centerY=estateMiddle;centerX=627}
  zoom=clamp(zoom,editing>=0?1:box.min,3.75);
  worldScale=zoom*box.normal;
  const edgeX=Math.min(627,zoom>1?92:box.x/worldScale), edgeY=Math.min(627,zoom>1?95:h*.257/worldScale);
- const drift=clamp((zoom-box.min)*2.3,0,1)*(627-edgeY);
- centerY=clamp(centerY,627-drift,627+drift)
+ // Scale from the complete two-house view without shifting the pinch midpoint.
+ const half=(house.size-riverTop)/2;
+ const drift=half-Math.min(half,zoom>1?edgeY:box.min*half/zoom);
+ centerY=clamp(centerY,estateMiddle-drift,estateMiddle+drift);
  centerX=clamp(centerX,edgeX,1254-edgeX);
  if(editing>=20){
   const [x1,x2,y1,y2]=roomData(editing)[1];
-  centerX=clamp(centerX,x1-70,x2+70);centerY=clamp(centerY,y1-85,y2+60)
+  centerX=clamp(centerX,x1-70,x2+70);const offset=editing>=100?riverTop:0;
+  centerY=clamp(centerY,y1-85+offset,y2+60+offset)
  }else if(editing>=0){
   centerX=editing>=10?clamp(centerX,99,415):clamp(centerX,454,805);
   centerY=clamp(centerY,714,1065)
@@ -96,7 +106,7 @@ function positionScene(){
  if(manual&&!overview&&editing<0&&!moveId&&!side){
   let next=region,dist=Infinity;
   for(let i=0;i<areas.length;i++){
-   const a=areas[i],d=(a[2]-centerX)**2+((a[3]-centerY)*1.17)**2;
+   const a=areas[i],d=i===10&&centerY<0?0:(a[2]-centerX)**2+((a[3]-centerY)*1.17)**2;
    if(d<dist){dist=d;next=i}
   }
   region=next
@@ -145,6 +155,12 @@ function paintPins(w,h,compact){
  for(let i=0;i<areas.length;i++){
   const pin=pins.children[i],a=areas[i];
   let x=viewX+a[2]*worldScale, y=viewY+a[3]*worldScale;
+  // Separate closely spaced pins at the smallest overview scale.
+  if(compact&&worldScale<.24){
+   if(i===5)x-=17;
+   if(i===7)x+=14;
+   if(i===10)y-=18;
+  }
   if(pin.dataset.open!==String(openArea(i))){
    pin.dataset.open=String(openArea(i));
    pin.querySelector('svg').outerHTML=openArea(i)?svg('check'):lockIcon
@@ -169,7 +185,7 @@ function updateTour(){
  lastTour=stamp;
  const built=Math.max(0,Math.min(10,chapter()-region*10)),playable=openArea(region);
  const a=areas[region],prev=(region+areas.length-1)%areas.length,next=(region+1)%areas.length;
- tour.innerHTML='<div class="location">'+(overview?'Estate &nbsp; · &nbsp; '+chapter()+' / 100':'Staff Quarters &nbsp; · &nbsp; '+String(region+1).padStart(2,'0')+' / 10')+'</div>'+
+ tour.innerHTML='<div class="location">'+(overview?'Estate &nbsp; · &nbsp; '+chapter()+' / '+jobs.length:(region===10?'Main House':'Staff Quarters')+' &nbsp; · &nbsp; '+String(region+1).padStart(2,'0')+' / '+areaCount)+'</div>'+
  '<section class="wood areaCard"><div class="tourHead">'+btn('zone:'+prev,svg('left'),'round','Previous area')+
  '<div><small>'+(!playable?lockIcon+' Preview':'<i></i> '+built+'/10 complete')+' &nbsp; · &nbsp; '+rangeFor(region)+'</small><h2>'+a[0]+'</h2></div>'+
  btn('zone:'+next,svg('right'),'round','Next area')+'</div><p>'+a[4]+'</p>'+
@@ -186,12 +202,12 @@ function chapterIndex(){
   '<ol>'+items+'</ol>'+btn('visit:'+i,i?'Explore Area':'View Foyer','soft')+'</details>'
  }).join('');
  popup('Estate Chapters','<div id="chapters">'+btn('panorama','<span>Estate Preview '+svg('zoom')+'</span>','vision')+
- '<p>현관 1–10장과 서재·응접실 11–20장을 플레이할 수 있어요. 이후 구역에서는 앞으로 만들 가구와 시설을 미리 볼 수 있습니다.</p>'+rows+'</div>'+actions(btn('close','Back to Map','mainBtn')));
+ '<p>생활관 1–100장 · 본관 나루 101–110장. 두 손가락으로 지도를 줄이거나 강 쪽으로 밀어 보세요.</p>'+rows+'</div>'+actions(btn('close','Back to Map','mainBtn')));
  const current=inner.querySelector('details[open]');
  if(region)inner.querySelector('.dialogbody').scrollTop=current.offsetTop-inner.querySelector('.dialogbody').offsetTop
 }
 function panorama(){
- popup('Estate Preview','<div class="panorama" tabindex="0" aria-label="Completed estate"><div></div></div><p>완공 예상도입니다. 그림을 밀어 부지를 둘러보세요.</p>'+actions(btn('areaIndex','Chapters','soft'),btn('close','Map','mainBtn')));
+ popup('Estate Preview','<img class="riverVision" src="assets/river-vision.webp" alt="생활관과 본관을 연결한 완공 예상도"><p>두 건물의 완공 예상도입니다. 현재는 본관 출입 데스크까지 만들 수 있어요.</p>'+actions(btn('areaIndex','Chapters','soft'),btn('close','Map','mainBtn')));
  const box=inner.querySelector('.panorama');
  box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
 }
@@ -207,5 +223,6 @@ const milestones=[
  ["둥근 디딤길","낮은 새 목욕대","강변 꽃 담장","석조 분수대","야외 보드 코트","돌출 전망 데크","장미 퍼걸러","정원 지름문","빗물 개울","하부 테라스 계단"],
  ["환기 수납 벽","전신 세정 부스","자동 여과기","계단형 물놀이장","온열 수건장","건식 한증막","개인 연습 레인","허드슨 수중 벽화","온돌 휴식 평상","서탑 유리 승강기"],
  ["테이블 메트로놈","북향 이젤","서랍형 작품 진열함","반원형 하프","실내악 단상","핀 스폿 장치","월넛 그랜드 피아노","양면 무대 장막","나선 초상 갤러리","공중 회랑"],
- ["조각 난간벽","대형 참나무 정문","층층 벽돌 박공","구리 지붕 배수로","계단 샹들리에","석고 열주 아치","허드슨 옥상 정원","녹청 전망탑","이동식 연회 뷔페","27번지 준공 문장"]
+ ["조각 난간벽","대형 참나무 정문","층층 벽돌 박공","구리 지붕 배수로","계단 샹들리에","석고 열주 아치","허드슨 옥상 정원","녹청 전망탑","이동식 연회 뷔페","27번지 준공 문장"],
+ jobs.slice(100).map(j=>j[1])
 ];

@@ -72,6 +72,11 @@ const puzzleRules=(()=>{
  function start(k,r){
   const q={k,r,sel:-1,won:false,message:''},n=r+3;
   switch(k){
+   case 10:{
+    // Each passenger has a distinct route AND serial number. Punch both halves in manifest order.
+    const manifest=mix(seq(12)).slice(0,n);
+    return {...q,n,manifest,tickets:[...mix(manifest),...mix(manifest)],index:0}
+   }
    case 0:{
     const keys=mix(seq(5)).slice(0,n);
     return {...q,n,keys,locks:shuffled(keys),matched:[]}
@@ -112,6 +117,13 @@ const puzzleRules=(()=>{
   const c=q.cells,a=q.sel;
   q.message='';
   switch(q.k){
+   case 10:{
+    if(i>=q.tickets.length||q.manifest.indexOf(q.tickets[i])<q.index)return;
+    if(q.tickets[i]!==q.manifest[q.index]){q.message='명단 맨 앞의 기호와 번호를 확인하세요.';return}
+    if(a===i){q.sel=-1;return}
+    if(a<0){q.sel=i;return}
+    q.sel=-1;q.index++;q.won=q.index===q.n;return
+   }
    case 0:{
     const n=q.n;if(i>=n*2)return;
     const key=j=>j<n?q.keys[j]:q.locks[j-n];
@@ -167,6 +179,7 @@ const puzzleRules=(()=>{
  function hint(q){
   const a=q.sel,c=q.cells;
   switch(q.k){
+   case 10:return q.tickets.findIndex((t,i)=>i!==a&&t===q.manifest[q.index]);
    case 0:return a<0?q.keys.findIndex(v=>!q.matched.includes(v)):a<q.n?q.n+q.locks.indexOf(q.keys[a]):q.keys.indexOf(q.locks[a-q.n]);
    case 1:return c.findIndex(Boolean);
    case 2:return q.tickets[q.served][q.pos];
@@ -201,9 +214,10 @@ const miniGames=(()=>{
   '보낼 수조와 받을 수조를 차례로 누르세요. 한쪽이 비거나 가득 찰 때까지 흘러요.',
   '숫자만큼 연속된 타일을 칠하세요. 숫자가 둘이면 묶음 사이를 한 칸 이상 비워요.',
   'Listen을 누르고 빛나는 건반을 같은 순서로 따라 치세요. 소리 없이도 할 수 있어요.',
-  '창을 누르면 그 창과 상하좌우 불빛이 함께 바뀌어요. 아홉 칸을 전부 밝히세요.'
+  '창을 누르면 그 창과 상하좌우 불빛이 함께 바뀌어요. 아홉 칸을 전부 밝히세요.',
+  '승선 명단 순서대로 같은 표를 위아래에서 한 장씩 눌러 주세요. 기호와 번호를 모두 확인하세요.'
  ];
- const captions=['모든 자물쇠가 열렸어요.','턴테이블이 다시 돌아가요.','브런치 주문을 모두 냈어요.','침대에 이불을 펼쳤어요.','승강기의 동력이 돌아왔어요.','온실에 물이 닿았어요.','세 분수의 물높이가 맞았어요.','수영장 벽화가 완성됐어요.','마지막 음까지 연주했어요.','27번지의 모든 창에 불이 켜졌어요.'];
+ const captions=['모든 자물쇠가 열렸어요.','턴테이블이 다시 돌아가요.','브런치 주문을 모두 냈어요.','침대에 이불을 펼쳤어요.','승강기의 동력이 돌아왔어요.','온실에 물이 닿았어요.','세 분수의 물높이가 맞았어요.','수영장 벽화가 완성됐어요.','마지막 음까지 연주했어요.','27번지의 모든 창에 불이 켜졌어요.','모든 승객이 본관에 도착했어요.'];
  let session=null,timers=[];
  const art=(inside,box='0 0 100 100')=>'<svg aria-hidden="true" viewBox="'+box+'">'+inside+'</svg>';
  const group=(a,content)=>'<g transform="'+a+'">'+content+'</g>';
@@ -300,7 +314,16 @@ const miniGames=(()=>{
    return pad(q,i,art(path('M18 89V40A32 32 0 0 1 82 40V89Z',on?'#ffdc70':'#172839',gold,4)+path('M50 9V89M20 43H80M20 66H80M12 91H88','none','#8e653a',5)),'창문 '+(i+1)+(on?' 켜짐':' 꺼짐'),on?'lit':'')
   }).join('')+'</div>'
  }
- const renderers=[locksmith,records,brunch,quilt,gears,pipes,water,mosaic,piano,lights];
+ function tickets(q){
+  const label=t=>['◆','●','▲'][t%3]+' '+(1+Math.floor(t/3));
+  const manifest=q.manifest.map((t,i)=>'<b class="'+(i<q.index?'past':i===q.index?'next':'')+'">'+label(t)+'</b>');
+  const passes=q.tickets.map((t,i)=>{
+   const used=q.manifest.indexOf(t)<q.index;
+   return pad(q,i,'<small>'+(i<q.n?'PIER':'GATE')+'</small><b>'+label(t)+'</b>',(i<q.n?'부두 ':'현관 ')+label(t),used?'matched':'',used)
+  });
+  return '<div class="manifest">'+manifest.join('')+'</div>'+row(passes.slice(0,q.n))+row(passes.slice(q.n))
+ }
+ const renderers=[locksmith,records,brunch,quilt,gears,pipes,water,mosaic,piano,lights,tickets];
  function stopTimers(){for(const timer of timers)clearTimeout(timer);timers=[]}
  function stop(){stopTimers();session=null;ambience.dim(false)}
  function active(){

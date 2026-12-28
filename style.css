@@ -545,3 +545,50 @@ body:not(.playing) .notes,body:not(.playing) .soundRing{display:none}body:not(.p
 .miniInvite .sprite{width:20px;vertical-align:middle}
 .miniInvite p{display:flex;align-items:center;justify-content:center;gap:3px}
 @media(max-height:700px){.dialogbody:has(.miniInvite){max-height:calc(100dvh - 109px);padding:12px}.dialogbody:has(.miniInvite) .bigItem{width:64px;height:64px}}
+
+/* River Landing. Only the camera transform changes during a pinch. */
+#river,#wings [data-wing="8"]{position:absolute;width:1254px;height:1254px;left:0;top:-1210px;pointer-events:none}
+#river[hidden]{display:none;background:none}
+#river{isolation:isolate;background:#24443a center/cover;overflow:hidden}
+#river.visible{background-image:url("assets/river-far.webp")}
+#river.near{background-image:url("assets/river-house.webp"),url("assets/river-far.webp")}
+#riverLight{position:absolute;inset:0;background:linear-gradient(#101e31a8 0%,#15263abe 41%,#1220328f 80%,#1b302a60)}
+#river.lit #riverLight{background:linear-gradient(#16283889 0%,#112839a8 43%,#13263876 72%,transparent 86%)}
+#river.arrival #riverLight{background:linear-gradient(#142b3d69 0%,#0e1a2b91 36%,#12223160 48%,transparent 62%)}
+#river.open #riverLight{background:linear-gradient(#122c3a44 0%,#10202f6b 38%,transparent 54%)}
+#river .current{position:absolute;inset:76.5% -6% 10%;background:repeating-radial-gradient(ellipse 95px 9px at 44% 62%,transparent 28%,#fffacc65 32%,transparent 36% 100%);mask-image:linear-gradient(transparent,#0006,transparent);opacity:.4}
+#world .landingSteps{pointer-events:none;position:absolute;left:46%;width:8%;top:-9px;height:78px;background:repeating-linear-gradient(#f6c089 0 3px,#b87843 4px 7px,#643318 8px 10px);border-inline:8px ridge #e3b475;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);box-shadow:inset 0 0 20px #332113}
+#river .shoreLights{display:none;position:absolute;left:366px;top:877px;width:22px;height:34px;border:4px ridge #cd965a;border-radius:48% 48% 30% 30%;background:#fff1b3;box-shadow:0 0 12px 7px #ffb236c4,474px 260px #ffdfa2,474px 260px 22px 9px #ffb236c4}
+#river .shoreLights:after{content:"";position:absolute;left:4px;top:28px;background:#65412a;width:6px;height:21px;box-shadow:474px 265px #65412a}
+#river.lamps .shoreLights{display:block}
+#launch{position:absolute;left:461px;top:1053px;width:214px;height:68px;pointer-events:auto;touch-action:none;filter:drop-shadow(1px 8px 4px #081d239c);transition:transform 1s cubic-bezier(.32,.02,.24,1)}
+#launch[hidden]{display:none}
+#launch:disabled{opacity:1;pointer-events:none}
+#launch.north{transform:translate(111px,-102px)}
+#launch .sprite{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%}
+#launch:before{content:'';position:absolute;inset:65% -11% 5%;border-bottom:3px solid #eafffdb3;border-radius:50%;box-shadow:0 6px 2px #d6fffb45}
+#launch:enabled:after{content:'↕';position:absolute;top:10px;right:-24px;color:#ffe5a2;font:700 24px/33px Georgia;background:#152e36dd;border:2px solid #e4be7a;border-radius:50%;width:33px}
+body.noMotion #launch{transition:none}
+body:not(.noMotion) #river:not(.paused) #launch .sprite{animation:dockRock 3.8s ease-in-out infinite}
+body:not(.noMotion) #river:not(.paused) .current{animation:riverFlow 7s ease-in-out infinite alternate}
+@keyframes dockRock{50%{transform:translate(-50%,-48.5%) rotate(-1deg)}}
+@keyframes riverFlow{to{transform:translate(36px,6px);opacity:.73}}
+.riverVision{width:100%;display:block;border-radius:14px}
+.smallScale .areaPin{min-width:32px;min-height:32px}
+.smallScale .areaPin span{font-size:clamp(10px,2.8cqw,13px)}
+.smallScale #wings .roomGroup .obj:not(.focus){filter:none}
+#wings [data-wing="8"] .spot{pointer-events:auto}
+#wings [data-object="108"] .pose{filter:drop-shadow(0 0 6px #fceba2ad)}
+
+.sprite.customArt.component{display:inline-grid;place-items:center}
+.obj .doorSeal{position:absolute;left:41%;top:22%;border:1px solid #f3d48a;color:#ffebae;background:#174d4d;border-radius:50%;text-align:center;width:18%;font:bold 12px/20px Georgia}
+#stations.many .source[data-action^="supply:4"]>.sprite:first-child{width:8.6cqw}
+#river:not(.paused) .shoreLights{animation:wingShine 2.8s ease-in-out infinite alternate}
+
+.obj[data-object="108"][data-side="1"] .doorSeal{transform:scaleX(-1)}
+#wings [data-object="109"] .heirloom{width:12%;top:62%;left:48%}
+
+#river.canRide .pierRide{position:absolute;pointer-events:auto;cursor:pointer;left:27%;width:46%;height:5%;touch-action:none}
+#river .northPier{top:70.5%}#river .southPier{top:91%}
+.crossingProps{position:absolute;inset:0;z-index:2650;pointer-events:none}
+.crossingProps>.sprite{position:absolute;left:-25px;top:-25px;width:50px;filter:drop-shadow(1px 3px 2px #40251f87)}

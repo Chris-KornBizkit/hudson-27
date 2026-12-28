@@ -1,6 +1,6 @@
 "use strict";
 // Hudson 27. Independent material families. The units digit is the tier.
-const RELEASE="2.0.0";
+const RELEASE="2.1.0";
 const WIDTH=7, SIZE=56, CAP=50, REFILL=20000, REST=8000, BURST=12;
 const PROP_BONUS={coins:4,energy:2}, FINISH_BONUS={coins:12,energy:4};
 const names=[
@@ -162,9 +162,33 @@ jobs.push(
  ["좌석 카드함","이동식 연회 뷔페",[1402,53],[1405,1194],0,"손님 명단이 벌써 세 장이에요. 요리를 식탁까지 직접 밀고 갑시다.","카드를 나눠 드렸어요. 한 자리가 비었는데 누가 덜 온 걸까요?"],
  ["집들이 초대장","27번지 준공 문장",[1403,54],[1386,1406],1,"빈자리는 공사를 마친 우리 자리였네요. 초대장을 펴 보세요. 문장 가운데 숫자를 새길 차례예요.","27번지의 백 번째 설치가 끝났어요. 우리가 만든 집에서 오늘은 우리가 손님입니다!"]
 );
+// River Landing · both banks share one workshop and chapter sequence.
+names.push(["청동 편","청동 고리","접안 고리","볼트 받침","쌍뿔 계선주","회전 계류기"],
+["삼 올","삼실","꼰 밧줄","매듭 고리","굵은 닻줄","릴 권양기"],
+["티크 조각","티크 판","발판 널","논슬립 덱","접이 지지대","신축 발판"],
+["등심지","밀폐 소켓","방수 유리구","방수 등롱","신호등 쌍","항로 표지탑"]);
+family.push("선착장 철물",
+"밧줄",
+"선박 목공",
+"항로등");
+makers.push('접안 철물함','밧줄 바구니','선박 공구함','항로등 상자');
+rearFrames.push([]);
+jobs.push(
+["황동 호각","승선 확인대",[],[],3,"준공 문장 뒷면에 나루 번호가 있어요. 우린 넷인데 배표가 다섯 장이네요?","마지막 표에 바퀴 자국이 네 개 있어요. 이삿짐 수레 몫이었군요!"],
+["밧줄 고리","계류 기둥",[],[],3,"사람이 올라탈 때마다 배가 밀려요. 양쪽에 밧줄부터 걸죠.","고리는 묶고, 여분의 줄은 발에 걸리지 않게 감았어요."],
+["완충 밸브","선착장 발판",[],[],2,"트렁크 바퀴가 판자 틈에 끼네요. 발판 아래에 충격을 받아 줄 고무를 대요.","수레가 지나가도 찻잔이 달그락거리지 않아요."],
+["표 가위","작은 매표창",[],[],0,"아침마다 배표가 젖어요. 위로 드는 덮개와 옆으로 미는 창 중 어느 쪽이 편할까요?","표 가위로 모서리를 잘라 뒀어요. 돌아올 때도 같은 표를 쓰세요."],
+["발판 조각","접이식 승선교",[],[],3,"썰물엔 첫 계단이 너무 높아요. 물 높이를 따라 접히는 다리를 달죠.","승선교를 걷어 주세요. 첫 배가 본관으로 출발합니다!"],
+["여행 가방 꼬리표","짐수레",[],[],1,"가방 셋을 나르려면 세 번이나 왕복해야 해요. 다락 수레를 좀 볼까요?","맨 위 모자 상자까지 무사합니다. 손잡이가 문에 닿지는 않겠죠?"],
+["유리 덮개","부두 쌍등",[],[],2,"해가 지면 두 부두가 똑같아 보여요. 불빛으로 귀항할 자리를 알려 주죠.","강 건너에서도 두 불빛이 보여요. 막배 시간을 조금 늦춰도 되겠네요."],
+["빗물 체인","포치 차양",[],[],0,"비가 오면 현관까지 뛰어야 해요. 접이식 처마를 펼칠까요, 덩굴을 올릴까요?","우산을 접을 때가 제일 난감했는데, 이제 두 손으로 짐을 내리겠어요."],
+["문고리 받침","대형 회전문",[],[],3,"수레가 한 뼘 차이로 걸려요. 유리문 축을 옮기고 생활관 중문 무늬를 넣죠.","수레를 밀고 한 바퀴 돌아 봤어요. 문은 넓고 바람은 안 들어와요."],
+["두 집의 열쇠","본관 출입 데스크",[],[],0,"배에 있는 동안 열쇠를 내주면 방이 비어 버려요. 계류기가 잠길 때만 열쇠함이 열리게 하죠.","첫 체크인을 마쳤어요. 두 집 열쇠가 나란히 걸렸네요."]
+);
 const lastStep=jobs.length*2;
 const hasLibrary=()=>s.step>=20;
 const sourceChapters=[1,1,1,1,1,11,11,14,17,23,22,25,21,31,32,32,31,41,42,44,45,51,51,54,52,61,61,65,64,71,73,75,77,81,82,85,84,93,91,94,99];
+sourceChapters.push(101,102,103,107);
 function group(n){return Math.floor(Math.abs(n)/10)-(Math.abs(n)>1000?100:0)}
 function part(n){return Number.isInteger(n)&&n>0&&(n<90||n>=1091)&&!!names[group(n)]?.[n%10-1]}
 function maker(n){return n>=100&&n<=104}
@@ -277,6 +301,21 @@ const projects=[
 {"type":"T","links":[],"left":[1403,53],"right":[1406,1194,1104],"alt":[],"parts":["이동 배식대"],"master":0,"story":"자리표가 꽂히고 쟁반이 식탁 높이까지 올라온다","looks":["도자 케이크 받침과 곡선 카트","은쟁반과 황동 바퀴"]},
 {"type":"F","links":[0,28,86,98],"left":[1403,54],"right":[1386,1405,1394,75],"alt":[],"parts":["금박 문장판"],"master":0,"story":"현관 열쇠와 뷔페 자리표가 문장에 찍히고 식탁과 피아노에서 시작해 열 구역에 불이 켜진다","looks":["장미 화환과 진주 테두리","햇살 문양과 황금 숫자"]}
 ];
+projects.push(
+{"type":"L","links":[99,69],"left":[12,1412],"right":[1414,1273],"alt":[],"parts":["문장 검표판"],"master":0,"story":"계단 끝에서 호각을 불면 27번 문장이 찍힌 첫 배표가 나온다","looks":["상아색 꽃장식 단상","금테 남색 검표대"]},
+{"type":"Q","links":[],"left":[1423,1412],"right":[1414,42],"alt":[],"parts":["-"],"master":0,"story":"티크 부두에 밧줄이 걸리고 빈 배가 물살을 따라 멈춘다","looks":["크림색 계선 기둥","검은 청동 계선주"]},
+{"type":"T","links":[],"left":[1143],"right":[1434,1414,62,43],"alt":[],"parts":["방진 발받침"],"master":0,"story":"두 나루의 높이 차가 줄고 짐칸이 물에 젖지 않는다","looks":["백목 난간 발판","짙은 티크 발판"]},
+{"type":"P","links":[],"left":[1202,13,52],"right":[4,1415],"alt":[1224,15],"parts":["위로 여는 창","옆으로 미는 창"],"master":0,"story":"빗날용 덮개와 유리 미닫이 중 고른 쪽으로 배표를 밀어 준다","looks":["장미 매표소","아르데코 매표소"]},
+{"type":"Q","links":[],"left":[1432,1362],"right":[1434,1353,1423],"alt":[],"parts":["-"],"master":0,"story":"다리를 내려 첫 손님을 태운다. 이제 배를 누르면 바로 건너간다","looks":["아이보리 승선교","금장 승선교"]},
+{"type":"L","links":[48],"left":[62,53,13],"right":[1435,1194],"alt":[],"parts":["완충 적재판"],"master":0,"story":"다락 수레의 바퀴 간격을 본떠 가방 세 개를 한 번에 싣는다","looks":["꽃무늬 황동 카트","남색 벨보이 카트"]},
+{"type":"T","links":[],"left":[1224],"right":[1445,1414,1393,72],"alt":[],"parts":["등롱 가로대"],"master":0,"story":"양쪽 물가에 같은 등불이 켜져 돌아가는 길도 보인다","looks":["백색 쌍등","흑금 쌍등"]},
+{"type":"P","links":[],"left":[1424,1392],"right":[1435,1374,1443],"alt":[1275,1423,1443,1353],"parts":["접이식 처마","덩굴 아케이드"],"master":0,"story":"빗물이 체인을 따라 돌 화단으로 떨어진다","looks":["장미 퍼걸러","남색 차양"]},
+{"type":"L","links":[7,105],"left":[1413,13,1224],"right":[1225,1195],"alt":[],"parts":["회전 유리축"],"master":1226,"story":"생활관 중문의 문양을 유리 날개에 새기고 짐수레를 통과시킨다","looks":["백동 유리문","금빛 회전문"]},
+{"type":"F","links":[100,104,105,108],"left":[14,63,52],"right":[1416,1434,1444],"alt":[],"parts":["계류 연동 열쇠함"],"master":0,"story":"권양기로 배를 묶으면 열쇠가 데스크에 걸린다. 수레가 본관에 들어온다","looks":["대리석 리셉션","자정빛 리셉션"]}
+);
+// Chapter 108 has its own choice, independent of the ticket window in 104.
+const pathBit=i=>i===107?11:Math.floor(i/10);
+const areaCount=jobs.length/10;
 const priorJobs=jobs.slice();
 projects.forEach((p,i)=>{
  const j=jobs[i].slice();j[2]=p.left;j[3]=p.right;jobs[i]=j
@@ -285,32 +324,41 @@ projects.forEach((p,i)=>{
 
 function workshopRecord(done=0,since=0){
  return {since,tickets:Math.floor(done/10),choice:0,joined:false,traced:false,paths:0,keep:[],pins:[],
-   looks:Array(100).fill(0),owned:Array(100).fill(0),lights:0,night:0,
-   rooms:Array(10).fill(null),orders:Array(10).fill(0)}
+   looks:Array(jobs.length).fill(0),owned:Array(jobs.length).fill(0),lights:0,night:0,
+   rooms:Array(areaCount).fill(null),orders:Array(areaCount).fill(0)}
 }
 function upgradeGame(x){
  if(x.version===1){
   const done=Math.floor(x.step/2);
   x.reno=workshopRecord(done,Math.min(100,done+1));
-  x.version=2
+  x.version=3
+ }else if(x.version===2){
+  // Append only. Pending builds, branching choices, turn vectors and layouts are untouched.
+  const r=x.reno;
+  for(let i=r.looks.length;i<jobs.length;i++){r.looks.push(0);r.owned.push(0)}
+  for(let i=r.rooms.length;i<areaCount;i++){r.rooms.push(null);r.orders.push(0)}
+  x.version=3
  }
  return x
 }
 function validWorkshop(x,int,arr){
- if(x.version===1)return x.reno===undefined;
- const r=x.reno,c=Math.floor(x.step/2),p=projects[c];
+ if(x.version===1)return x.step<=200&&x.reno===undefined;
+ if(x.version!==2&&x.version!==3)return false;
+ const legacy=x.version===2,len=legacy?100:jobs.length,areas=len/10,mask=(1<<areas)-1;
+ if(x.step>len*2)return false;
+ const r=x.reno,c=Math.floor(x.step/2),p=c<len?projects[c]:null;
  const list=(a,test,n)=>Array.isArray(a)&&a.length<=n&&new Set(a).size===a.length&&a.every(test);
- return x.version===2&&!!r&&int(r.since,Math.min(c+1,100))&&int(r.tickets,Math.min(10,Math.floor(c/10)))&&
-  int(r.paths,1023)&&int(r.choice,1)&&(!r.choice||c>=r.since&&p?.type==='P')&&
+ return !!r&&int(r.since,Math.min(c+1,100))&&int(r.tickets,Math.min(10,Math.floor(c/10)))&&
+  int(r.paths,legacy?1023:4095)&&int(r.choice,1)&&(!r.choice||c>=r.since&&p?.type==='P')&&
   typeof r.traced==='boolean'&&(!r.traced||c>=r.since&&!!p?.links.length)&&
   typeof r.joined==='boolean'&&(!r.joined||c>=r.since&&!!p&&p.type!=='Q'&&!x.pending&&x.step%2===1)&&
   !(c>=r.since&&p?.type==='Q'&&x.step%2&&!x.pending)&&
-  list(r.keep,part,12)&&list(r.pins,n=>int(n,40)&&sourceChapters[n]<=c+1,2)&&
-  arr(r.owned,100,(v,i)=>int(v,i<c||i===c&&x.pending?3:0))&&
-  arr(r.looks,100,(v,i)=>int(v,2)&&(!v||(r.owned[i]&(1<<(v-1)))))&&
-  int(r.lights,1023)&&int(r.night,1023)&&!(r.night&~r.lights)&&
-  arr(r.orders,10,(v,a)=>v===0||c>=(a+1)*10&&commissions[a].includes(v))&&
-  arr(r.rooms,10,(layout,a)=>layout===null||Array.isArray(layout)&&layout.length>0&&layout.length<=Math.min(10,c-10*a)&&
+  list(r.keep,part,12)&&list(r.pins,n=>int(n,legacy?40:makers.length-1)&&sourceChapters[n]<=c+1,2)&&
+  arr(r.owned,len,(v,i)=>int(v,i<c||i===c&&x.pending?3:0))&&
+  arr(r.looks,len,(v,i)=>int(v,2)&&(!v||(r.owned[i]&(1<<(v-1)))))&&
+  int(r.lights,mask)&&int(r.night,mask)&&!(r.night&~r.lights)&&
+  arr(r.orders,areas,(v,a)=>v===0||c>=(a+1)*10&&commissions[a].includes(v))&&
+  arr(r.rooms,areas,(layout,a)=>layout===null||Array.isArray(layout)&&layout.length>0&&layout.length<=Math.min(10,c-10*a)&&
    layout.every((v,k)=>arr(v,4,(n,j)=>j<2?int(n,1600):j===2?int(n,maxTurn(a*10+k)):int(n,2)&&(!n||r.owned[a*10+k]&(1<<(n-1))))))
 }
 function maxTurn(i){return (i<20?[0,2,4,5,10,11,12,13,16,17].includes(i):rearFrames[Math.floor(i/10)-2].includes(i%10+10))?3:1}
@@ -355,7 +403,7 @@ function detachParts(){
 }
 const finishPrices=[0,8,12];
 function ownStyle(i,n){return n===0||!!(s.reno.owned[i]&(1<<(n-1)))}
-function canStyle(i){return Number.isInteger(i)&&i>=0&&i<100&&(i<chapter()||i===chapter()&&s.pending)}
+function canStyle(i){return Number.isInteger(i)&&i>=0&&i<jobs.length&&(i<chapter()||i===chapter()&&s.pending)}
 function setStyle(i,n,ticket=false){
  if(!canStyle(i)||![0,1,2].includes(n))return false;
  const r=s.reno;
@@ -367,13 +415,13 @@ function setStyle(i,n,ticket=false){
  r.looks[i]=n;return true
 }
 function toggleEvening(a){
- if(!Number.isInteger(a)||a<0||a>=10||chapter()<a*10)return false;
+ if(!Number.isInteger(a)||a<0||a>=areaCount||chapter()<a*10)return false;
  const bit=1<<a,r=s.reno;
  if(!(r.lights&bit)){if(s.coins<15)return false;s.coins-=15;r.lights|=bit}
  r.night^=bit;return true
 }
 function recordLayout(a){
- if(!Number.isInteger(a)||a<0||a>9||chapter()<=a*10)return false;
+ if(!Number.isInteger(a)||a<0||a>=areaCount||chapter()<=a*10)return false;
  const r=s.reno;
  if(!r.rooms[a]){if(s.coins<10)return false;s.coins-=10}
  r.rooms[a]=s.loc.slice(a*10,a*10+10).map(([x,y],j)=>[x,y,s.turns?.[a*10+j]||0,r.looks[a*10+j]]);
@@ -386,7 +434,7 @@ function swapLayout(a){
  return true
 }
 // Optional orders highlight otherwise unused tiers, plus two exhibition sets.
-const commissions=Array.from({length:10},()=>[]);
+const commissions=Array.from({length:areaCount},()=>[]);
 for(const [k,levels] of names.entries()){
  const base=baseFor(k);
  const top=Math.max(0,...projects.flatMap(p=>[...p.left,...p.right,...p.alt,p.master]).filter(t=>t&&group(t)===k).map(t=>t%10));
@@ -401,7 +449,7 @@ function fillOrder(a,t){
 }
 
 function fresh(){
- return {version:2,reno:workshopRecord(),step:0,pending:false,coins:45,energy:CAP,tick:Date.now(),merges:0,capacity:4,
+ return {version:3,reno:workshopRecord(),step:0,pending:false,coins:45,energy:CAP,tick:Date.now(),merges:0,capacity:4,
  board:[
   200,200,-22,203,-32,200,200,
   200,-41,31,0,21,-13,200,
@@ -416,7 +464,7 @@ function fresh(){
 }
 // A missing mask denotes a pre-1.9 save. Keep the existing save version and slots.
 const PUZZLE_BONUS={energy:8,coins:8};
-const unlockedPuzzle=k=>Number.isInteger(k)&&k>=0&&k<10&&s.step>=(k+1)*20;
+const unlockedPuzzle=k=>Number.isInteger(k)&&k>=0&&k<areaCount&&s.step>=(k+1)*20;
 const clearedPuzzle=k=>!!((s.puzzles||0)&(1<<k));
 function finishPuzzle(k){
  if(!unlockedPuzzle(k)||clearedPuzzle(k))return false;
@@ -508,7 +556,7 @@ function submit(){
  if(p){
   if(p.links.length)s.reno.traced=true;
   if(p.master)gain(p.master);
-  if(p.type==='P'&&s.reno.choice)s.reno.paths|=1<<Math.floor(chapter()/10);
+  if(p.type==='P'&&s.reno.choice)s.reno.paths|=1<<pathBit(chapter());
   s.reno.joined=false
  }
  s.pending=true;return true

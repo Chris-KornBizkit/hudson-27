@@ -7,7 +7,8 @@ const newWings=[
  [[629,124,1.23],[313,953,75,184],"M0 0H1254V291L1087 276 969 175 853 268 823 206 406 206 350 250 166 179 0 279Z",[[553,159,65,0],[436,137,49,0],[358,162,89,0],[629,114,97,0],[773,154,70,1],[522,78,79,0],[883,111,96,1],[726,86,65,1],[803,109,63,0],[702,167,67,0]],"-rsr--s-r-"],
  [[1093,485,1.44],[1081,1225,351,607],"M1088 286L1196 274 1254 382 1254 612 1141 660 1032 511 1088 382Z",[[1099,360,45,0],[1182,357,55,1],[1201,467,40,1],[1157,579,71,0],[1220,514,43,1],[1108,559,61,0],[1146,465,65,0],[1136,319,66,0],[1211,571,60,1],[1085,444,69,0]],"-rgwvvrgvl"],
  [[219,411,1.32],[90,334,343,526],"M20 204L150 169 397 276 388 490 294 523 84 590 23 521Z",[[185,436,35,0],[117,428,59,0],[151,498,63,0],[234,385,58,0],[276,412,82,1],[341,400,43,1],[244,469,98,1],[277,328,119,1],[90,367,83,0],[172,330,82,0]],"m--n-lnsgg"],
- [[621,424,1.07],[413,814,285,555],"M385 200H853V589H385Z",[[477,484,104,0],[624,375,95,0],[474,218,89,0],[753,208,84,1],[611,277,110,0],[465,397,102,0],[696,329,77,1],[815,192,91,1],[734,510,103,1],[623,492,135,0]],"gg--lgsslg"]
+ [[621,424,1.07],[413,814,285,555],"M385 200H853V589H385Z",[[477,484,104,0],[624,375,95,0],[474,218,89,0],[753,208,84,1],[611,277,110,0],[465,397,102,0],[696,329,77,1],[815,192,91,1],[734,510,103,1],[623,492,135,0]],"gg--lgsslg"],
+ [[627,-225,1.05],[340,914,745,1214],"",[[545,1173,78,0],[789,1166,72,1],[624,1174,110,0],[438,1161,105,0],[703,1125,84,1],[456,830,90,0],[820,873,99,0],[745,790,131,0],[627,738,121,0],[594,850,122,0]],"g----vls-g"]
 ];
 const events=[
  ["Brunch Service","브런치 리허설","식탁 끝에 손님 한 분이 더 오셨어요. 뭘 먼저 내볼까요?","따뜻한 빵부터.","접이식 도마를 펼쳤어요. 끝 조각은 제 몫이죠?","주전자부터 돌려요.","서재에서 찻잔 소리를 듣고 두 사람이 더 왔어요.","이제 아침 조가 쉬러 갈 위층을 손볼 차례예요."],
@@ -17,7 +18,8 @@ const events=[
  ["Water Test","물길 시운전","분수 물이 계단 아래로 흘러요. 물길을 어디로 돌리죠?","개울로 보내요.","새 한 마리가 날아와 발을 담그네요.","꽃밭에 대요.","장미 밑동까지 흙이 젖었어요.","하부 테라스에서 수영장 입구를 찾았어요."],
  ["First Swim","첫 입수","물이 다 찼어요. 오늘 첫 기록을 누가 세울까요?","마일스가 먼저요.","수건을 챙기러 간 사이 벌써 한 바퀴 돌았네요.","같이 들어가요.","첫 기록은 물장구 대회로 남기죠.","유리 승강기 위로 무대가 보이네요. 서탑에 가 봐요."],
  ["Chamber Concert","작은 공연","막 뒤에서 신호가 왔어요. 첫 곡은 뭐로 할까요?","하프 독주요.","객석에서 숨소리까지 들려요.","피아노 연탄곡이요.","둘이 한 의자를 쓰려니 자꾸 웃음이 나네요.","마지막 음이 그레이트 홀까지 퍼졌어요. 이제 다리를 건너요."],
- ["Housewarming","집들이 사진","열쇠 쟁반 하나로 시작해서 방 열 곳을 채웠어요. 단체 사진은 어디서 찍죠?","문장 앞에 모여요.","타이머 켰어요. 제 자리는 비워 뒀죠?","정원 분수 앞이요.","물줄기가 솟을 때 다 같이 뛰어요. 하나, 둘, 셋!","27번지 생활관 준공. 새 의뢰는 강 건너 본관의 닫힌 문에서 시작합니다."]
+ ["Housewarming","집들이 사진","열쇠 쟁반 하나로 시작해서 방 열 곳을 채웠어요. 단체 사진은 어디서 찍죠?","문장 앞에 모여요.","타이머 켰어요. 제 자리는 비워 뒀죠?","정원 분수 앞이요.","물줄기가 솟을 때 다 같이 뛰어요. 하나, 둘, 셋!","27번지 생활관 준공. 새 의뢰는 강 건너 본관의 닫힌 문에서 시작합니다."],
+ ["First Crossing","첫 손님 체크인","배에서 내린 손님이 다시 표를 내미네요. 무슨 일일까요?","가방을 잊으셨나요?","모자 상자에 고양이가 들었어요. 수레를 조심히 밀어야겠어요.","벌써 돌아가시게요?","생활관 식당의 사과 파이가 생각나신대요. 막배 자리를 비워 뒀어요.","본관 데스크에 두 집의 열쇠가 걸렸어요. 배를 눌러 정원과 본관을 오가거나 지도를 줄여 함께 감상하세요."]
 ];
 
 // All placements use the same coordinates as the base estate illustration.
@@ -45,6 +47,10 @@ function clampWing(i,x,y){
  const [,bounds,,slots]=roomData(i);
  const [left,right,top,bottom]=bounds,[ox,oy,w]=slots[i%10];
  const half=.25*w;
+ if(i>=100){
+  const [dx,dy]=[[66,25],[90,24],[86,24],[67,19],[84,16],[97,62],[120,42],[82,35],[16,16],[99,39]][i-100];
+  return [Math.round(clamp(x,ox-dx,ox+dx)),Math.round(clamp(y,oy-dy,oy+dy))]
+ }
  // Architectural pieces stay near their mounting points.
  if(roomOf(i)===7){
   if(i===76)return [Math.round(clamp(x,1136,1157)),Math.round(clamp(y,459,481))];
@@ -62,8 +68,8 @@ function drawWings(){
  let paths='',markup='';
  for(let r=0;r<newWings.length&&openArea(r+2);r++){
   const [,,path,slots,effects]=newWings[r],start=(r+2)*10;
-  paths+='<path d="'+path+'"/>';
-  let html=r===5?poolDeck():r===7&&chapter()===100?hallLights():'';
+  if(path)paths+='<path d="'+path+'"/>';
+  let html=r===5?poolDeck():r===7&&chapter()>=100?hallLights():'';
   for(let j=0;j<10;j++){
    const i=start+j, [ox,oy,w]=slots[j],pos=i===editing?draft:s.loc[i];
    if(!pos){
@@ -75,10 +81,10 @@ function drawWings(){
    }
    const [x,y]=pos,dir=facing(i),frame=dir>=2?10+rearFrames[r].indexOf(10+j):j;
    const effect=effects[j],z=i===editing?2800:Math.round(y+w*.33);
-   const transform='scaleX('+(dir%2?-1:1)+') skewY(-6deg)';
+   const transform='scaleX('+(dir%2?-1:1)+')'+(r===8?'':' skewY(-6deg)');
    html+='<div class="obj libItem'+(i===editing?' focus':'')+(flash===i?' installed':'')+'" data-object="'+i+'" data-side="'+dir+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;z-index:'+z+'">'+
     (i===editing?'<i class="turnBase"><i style="transform:rotate('+(45+90*dir)+'deg)"></i></i>':'')+
-    '<div class="pose" style="transform:'+transform+'">'+styled(i,dir>=2,(i===76?'<i class="laneRope"></i>':sprite(chaptersArt[r],frame)))+linkedAccent(i,dir>=2)+'</div>'+
+    '<div class="pose" style="transform:'+transform+'">'+(r===8?jobIcon(i):styled(i,dir>=2,(i===76?'<i class="laneRope"></i>':sprite(chaptersArt[r],frame))))+linkedAccent(i,dir>=2)+'</div>'+
     (effect==='-'?'':'<i class="wingFx fx'+effect+'">'+({n:'♫',z:'z',s:'❧',g:'✦'}[effect]||'')+'</i>')+'</div>'
   }
   markup+='<div class="roomGroup" data-wing="'+r+'">'+html+'</div>'
@@ -91,6 +97,7 @@ function drawWings(){
 function wingWeather(){
  const w=viewport.clientWidth,h=viewport.clientHeight;
  const stop=!s.motion||overview||document.hidden||game.inert||dialog.open||!w||zoom<.73;
+ updateRiver(w,h,stop);
  for(const group of wingLayer.children){
   const [x,y]=newWings[group.dataset.wing][0];
   const dx=Math.abs(viewX+x*worldScale-w/2),dy=Math.abs(viewY+y*worldScale-h/2);
@@ -101,9 +108,10 @@ function wingWeather(){
 function roomParty(r){
  const ev=events[r],end=(r+3)*10;
  if(!ev||chapter()<end)return;
- const next=end<jobs.length,finale=end===100;
- popup(ev[0],'<div class="center"><div class="bigItem">'+sprite(chaptersArt[r]+'kit',34)+'</div><h3>'+ev[1]+' · '+end+' / 100</h3></div><p>'+ev[7]+'</p>'+
+ const next=end<jobs.length,finale=end===jobs.length;
+ popup(ev[0],'<div class="center"><div class="bigItem">'+(r===8?riverSprite('cargo',15):sprite(chaptersArt[r]+'kit',34))+'</div><h3>'+ev[1]+' · '+end+' / '+jobs.length+'</h3></div><p>'+ev[7]+'</p>'+
   actions(btn('visit:'+(r+2),areas[r+2][1],'soft'),next?btn('nextRoom:'+end,'Ch. '+(end+1)+' · '+areas[r+3][1],'mainBtn'):btn('wholeEstate',finale?'House Tour':'Estate','mainBtn'))+
+  (end===100?actions(btn('firstTicket','첫 배표','gold')):'')+
   actions(btn('album','Journal','soft'),btn('work',next?'Merge':'Free Play','soft')))
 }
 function kitMenu(){
